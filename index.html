@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AHP Decision Analysis - Unified Interface</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&display=swap');
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: #1a3a52;
+            color: white;
+            padding: 1.5rem 2rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+        
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+            margin-top: 0.25rem;
+        }
+        
+        .tab-container {
+            background: white;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .tabs {
+            display: flex;
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 1.25rem 2rem;
+            background: white;
+            border: none;
+            border-bottom: 4px solid transparent;
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #666;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            position: relative;
+        }
+        
+        .tab:hover {
+            background: #f5f7fa;
+        }
+        
+        .tab.active {
+            color: #1a3a52;
+            background: #f5f7fa;
+        }
+        
+        .tab.active.fuzzy {
+            border-bottom-color: #2d5f7f;
+            color: #2d5f7f;
+        }
+        
+        .tab.active.readjust {
+            border-bottom-color: #f57c00;
+            color: #f57c00;
+        }
+        
+        .tab.active.classic {
+            border-bottom-color: #6a4c93;
+            color: #6a4c93;
+        }
+        
+        .tab.active.electre {
+            border-bottom-color: #0d7377;
+            color: #0d7377;
+        }
+        
+        .tab.active.survey {
+            border-bottom-color: #d4a017;
+            color: #d4a017;
+        }
+        
+        .tab.active.webmap {
+            border-bottom-color: #2d862d;
+            color: #2d862d;
+        }
+        
+        .tab.dropdown-tab {
+            position: relative;
+        }
+        
+        .dropdown-arrow {
+            margin-left: 0.25rem;
+            font-size: 0.8rem;
+            transition: transform 0.3s;
+        }
+        
+        .dropdown-tab.open .dropdown-arrow {
+            transform: rotate(180deg);
+        }
+        
+        .dropdown-menu {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            background: white;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            border-radius: 0 0 8px 8px;
+            min-width: 280px;
+            display: none;
+            z-index: 1000;
+        }
+        
+        .dropdown-menu.show {
+            display: block;
+        }
+        
+        .dropdown-item {
+            padding: 1rem 1.5rem;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+        
+        .dropdown-item:last-child {
+            border-bottom: none;
+            border-radius: 0 0 8px 8px;
+        }
+        
+        .dropdown-item:hover {
+            background: #f8f9fa;
+        }
+        
+        .dropdown-item.active {
+            background: #e3f2fd;
+            font-weight: 600;
+        }
+        
+        .dropdown-item-icon {
+            font-size: 1.3rem;
+            width: 30px;
+            text-align: center;
+        }
+        
+        .dropdown-item-content {
+            flex: 1;
+        }
+        
+        .dropdown-item-title {
+            font-weight: 600;
+            color: #1a3a52;
+            font-size: 1rem;
+        }
+        
+        .dropdown-item-desc {
+            font-size: 0.85rem;
+            color: #666;
+            margin-top: 0.15rem;
+        }
+        
+        .tab-icon {
+            font-size: 1.5rem;
+        }
+        
+        .content-area {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0;
+        }
+        
+        .tool-frame {
+            display: none;
+            width: 100%;
+            min-height: calc(100vh - 150px);
+            border: none;
+            background: transparent;
+        }
+        
+        .tool-frame.active {
+            display: block;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 3rem;
+            color: #666;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #2d5f7f;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 1rem;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .tab {
+                padding: 1rem;
+                font-size: 0.95rem;
+            }
+            
+            .tab-icon {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🎯 AHP Decision Analysis</h1>
+        <p>Unified Multi-Criteria Decision Making Tool</p>
+    </div>
+    
+    <div class="tab-container">
+        <div class="tabs">
+            <button class="tab dropdown-tab active" id="decisionToolsTab">
+                <span class="tab-icon">🎯</span>
+                <span>Decision Tools</span>
+                <span class="dropdown-arrow">▼</span>
+            </button>
+            <div class="dropdown-menu" id="decisionToolsMenu">
+                <div class="dropdown-item active" onclick="switchTool('beginner')">
+                    <span class="dropdown-item-icon">🌟</span>
+                    <div class="dropdown-item-content">
+                        <div class="dropdown-item-title">Beginner Mode</div>
+                        <div class="dropdown-item-desc">Easy step-by-step - no experience needed</div>
+                    </div>
+                </div>
+                <div style="height: 1px; background: #e5e7eb; margin: 0.5rem 0;"></div>
+                <div class="dropdown-item" onclick="switchTool('fuzzy')">
+                    <span class="dropdown-item-icon">📊</span>
+                    <div class="dropdown-item-content">
+                        <div class="dropdown-item-title">Fuzzy AHP</div>
+                        <div class="dropdown-item-desc">Aggregate multiple expert opinions</div>
+                    </div>
+                </div>
+                <div class="dropdown-item" onclick="switchTool('readjust')">
+                    <span class="dropdown-item-icon">🔧</span>
+                    <div class="dropdown-item-content">
+                        <div class="dropdown-item-title">Re-adjust AHP</div>
+                        <div class="dropdown-item-desc">Automatic consistency improvement</div>
+                    </div>
+                </div>
+                <div class="dropdown-item" onclick="switchTool('classic')">
+                    <span class="dropdown-item-icon">⚙️</span>
+                    <div class="dropdown-item-content">
+                        <div class="dropdown-item-title">Classic AHP</div>
+                        <div class="dropdown-item-desc">Manual interactive editing</div>
+                    </div>
+                </div>
+                <div style="height: 1px; background: #e5e7eb; margin: 0.5rem 0;"></div>
+                <div class="dropdown-item" onclick="switchTool('electre')">
+                    <span class="dropdown-item-icon">🔷</span>
+                    <div class="dropdown-item-content">
+                        <div class="dropdown-item-title">ELECTRE I</div>
+                        <div class="dropdown-item-desc">Selection - Kernel method</div>
+                    </div>
+                </div>
+                <div class="dropdown-item" onclick="switchTool('electre2')">
+                    <span class="dropdown-item-icon">💠</span>
+                    <div class="dropdown-item-content">
+                        <div class="dropdown-item-title">ELECTRE II</div>
+                        <div class="dropdown-item-desc">Ranking - Strong & weak outranking</div>
+                    </div>
+                </div>
+                <div class="dropdown-item" onclick="switchTool('electre3')">
+                    <span class="dropdown-item-icon">🔹</span>
+                    <div class="dropdown-item-content">
+                        <div class="dropdown-item-title">ELECTRE III</div>
+                        <div class="dropdown-item-desc">Fuzzy outranking - Pseudo-criteria</div>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="tab webmap" onclick="switchTool('webmap')">
+                <span class="tab-icon">🗺️</span>
+                <span>Web Mapping</span>
+            </button>
+        </div>
+    </div>
+    
+    <div class="content-area">
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Loading tool...</p>
+        </div>
+        
+        <iframe id="beginner-frame" class="tool-frame active" src="beginner-mode.html"></iframe>
+        <iframe id="fuzzy-frame" class="tool-frame" src="fuzzy-ahp-app.html"></iframe>
+        <iframe id="readjust-frame" class="tool-frame" src="readjust-ahp.html"></iframe>
+        <iframe id="classic-frame" class="tool-frame" src="classic-ahp.html"></iframe>
+        <iframe id="electre-frame" class="tool-frame" src="electre.html"></iframe>
+        <iframe id="electre2-frame" class="tool-frame" src="electre2.html"></iframe>
+        <iframe id="electre3-frame" class="tool-frame" src="electre3.html"></iframe>
+        <iframe id="webmap-frame" class="tool-frame" src="ahp-webmap.html"></iframe>
+    </div>
+    
+    <script>
+        let currentTool = 'beginner';
+        let loadedTools = { beginner: false, fuzzy: false, readjust: false, classic: false, electre: false, electre2: false, electre3: false, webmap: false };
+        
+        // Dropdown menu handling for Decision Tools
+        const decisionToolsTab = document.getElementById('decisionToolsTab');
+        const decisionToolsMenu = document.getElementById('decisionToolsMenu');
+        
+        decisionToolsTab.addEventListener('click', (e) => {
+            e.stopPropagation();
+            // Toggle this dropdown
+            decisionToolsTab.classList.toggle('open');
+            decisionToolsMenu.classList.toggle('show');
+        });
+        
+        // Close dropdowns when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!decisionToolsTab.contains(e.target)) {
+                decisionToolsTab.classList.remove('open');
+                decisionToolsMenu.classList.remove('show');
+            }
+        });
+        
+        function switchTool(tool) {
+            // Hide loading
+            document.getElementById('loading').style.display = 'none';
+            
+            // Close all dropdowns
+            decisionToolsTab.classList.remove('open');
+            decisionToolsMenu.classList.remove('show');
+            
+            // Update main tabs
+            document.querySelectorAll('.tabs > .tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Update dropdown items
+            document.querySelectorAll('.dropdown-item').forEach(item => {
+                item.classList.remove('active');
+            });
+            
+            // Set active state
+            if (tool === 'beginner' || tool === 'fuzzy' || tool === 'readjust' || tool === 'classic' || tool === 'electre' || tool === 'electre2' || tool === 'electre3') {
+                decisionToolsTab.classList.add('active');
+                const clickedItem = Array.from(decisionToolsMenu.querySelectorAll('.dropdown-item'))
+                    .find(item => item.getAttribute('onclick').includes(tool));
+                if (clickedItem) clickedItem.classList.add('active');
+            } else if (tool === 'webmap') {
+                document.querySelector('.tab.webmap').classList.add('active');
+            }
+            
+            // Update frames
+            document.querySelectorAll('.tool-frame').forEach(frame => {
+                frame.classList.remove('active');
+            });
+            document.getElementById(`${tool}-frame`).classList.add('active');
+            
+            currentTool = tool;
+            
+            // Mark as loaded
+            if (!loadedTools[tool]) {
+                loadedTools[tool] = true;
+            }
+        }
+        
+        // Hide loading when beginner frame loads
+        document.getElementById('beginner-frame').onload = function() {
+            setTimeout(() => {
+                document.getElementById('loading').style.display = 'none';
+                loadedTools.beginner = true;
+            }, 500);
+        };
+        
+        // Prevent double loading message
+        document.getElementById('fuzzy-frame').onload = function() { loadedTools.fuzzy = true; };
+        document.getElementById('readjust-frame').onload = function() { loadedTools.readjust = true; };
+        document.getElementById('classic-frame').onload = function() { loadedTools.classic = true; };
+        document.getElementById('electre-frame').onload = function() { loadedTools.electre = true; };
+        document.getElementById('electre2-frame').onload = function() { loadedTools.electre2 = true; };
+        document.getElementById('electre3-frame').onload = function() { loadedTools.electre3 = true; };
+        document.getElementById('webmap-frame').onload = function() { loadedTools.webmap = true; };
+        
+        // Initialize
+        window.addEventListener('load', function() {
+            console.log('AHP Unified Tool loaded: Beginner Mode + 6 Decision Tools + Web Mapping = 8 total methods');
+        });
+    </script>
+</body>
+</html>

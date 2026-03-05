@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criteria Selection Survey</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        :root {
+            --primary: #1a3a52;
+            --secondary: #2d5f7f;
+            --accent: #e65100;
+            --success: #2d6a4f;
+            --error: #c1121f;
+            --warning: #f57c00;
+            --bg-main: #fafafa;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border: #e0e0e0;
+            --shadow: rgba(0, 0, 0, 0.08);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: linear-gradient(135deg, #fff3e0 0%, #ffe0b2 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--accent) 0%, #bf360c 100%);
+            color: white;
+            padding: 2.5rem 0;
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+        
+        header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-top: 0.5rem;
+        }
+        
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 12px var(--shadow);
+            border: 1px solid var(--border);
+        }
+        
+        .card h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 3px solid var(--accent);
+            display: inline-block;
+        }
+        
+        .info-box {
+            background: #fff3e0;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+            margin-bottom: 1.5rem;
+        }
+        
+        .btn {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.1rem;
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #bf360c;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.875rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: 'Crimson Pro', serif;
+        }
+        
+        .criteria-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        
+        .criteria-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 2px solid var(--border);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .criteria-item:hover {
+            border-color: var(--accent);
+            background: #fff;
+        }
+        
+        .criteria-item.selected {
+            border-color: var(--accent);
+            background: #fff3e0;
+        }
+        
+        .criteria-item input[type="checkbox"] {
+            width: auto;
+            margin-right: 0.75rem;
+            transform: scale(1.3);
+        }
+        
+        .criteria-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .criteria-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--primary);
+        }
+        
+        .criteria-desc {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            margin-left: 2rem;
+        }
+        
+        .rating-group {
+            margin: 1.5rem 0;
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        .rating-scale {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+        }
+        
+        .rating-option {
+            flex: 1;
+            text-align: center;
+            padding: 0.75rem;
+            margin: 0 0.25rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .rating-option:hover {
+            border-color: var(--accent);
+            background: #fff;
+        }
+        
+        .rating-option.selected {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .rating-option input[type="radio"] {
+            display: none;
+        }
+        
+        .custom-criteria-input {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, var(--accent) 0%, #bf360c 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        
+        .metric-card .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .metric-card .label {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: var(--bg-main);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent) 0%, #bf360c 100%);
+            transition: width 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+        }
+        
+        th, td {
+            padding: 0.875rem;
+            text-align: left;
+            border: 1px solid var(--border);
+        }
+        
+        th {
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:nth-child(even) {
+            background: var(--bg-main);
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .workflow-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+        
+        .workflow-content {
+            background: white;
+            border-radius: 12px;
+            padding: 2.5rem;
+            max-width: 800px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .workflow-step {
+            padding: 1.5rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--accent);
+        }
+        
+        .workflow-step h4 {
+            color: var(--primary);
+            margin-bottom: 0.75rem;
+        }
+        
+        .workflow-step.completed {
+            background: #d4edda;
+            border-left-color: var(--success);
+        }
+        
+        .workflow-step.active {
+            background: #fff3e0;
+            border-left-color: var(--accent);
+            box-shadow: 0 4px 12px rgba(230, 81, 0, 0.2);
+        }
+        
+        .hierarchy-preview {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border: 2px solid var(--accent);
+            margin: 1rem 0;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .hierarchy-level {
+            margin-left: 2rem;
+            padding-left: 1rem;
+            border-left: 2px solid #ddd;
+        }
+        
+        .expert-panel-setup {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+        }
+        
+        .expert-input-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr auto;
+            gap: 0.5rem;
+            margin-bottom: 0.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+            .card {
+                padding: 1.5rem;
+            }
+            .criteria-list {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>📋 Criteria Selection Survey</h1>
+            <p>Systematically Select & Rate Decision Criteria for Expert Panel</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Step 1: Define Survey -->
+        <div class="card" id="step1">
+            <h2>Step 1: Survey Setup</h2>
+            <div class="info-box">
+                <strong>📌 Purpose:</strong> Collect input from experts on which criteria are most relevant for your decision. Results will help you build a focused AHP matrix.
+            </div>
+            
+            <div class="form-group">
+                <label for="surveyTitle">Survey Title</label>
+                <input type="text" id="surveyTitle" placeholder="e.g., Forest Site Selection Criteria Survey">
+            </div>
+            
+            <div class="form-group">
+                <label for="surveyDescription">Description</label>
+                <textarea id="surveyDescription" rows="3" placeholder="Explain the decision context and what you need from respondents..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="numExperts">Expected Number of Respondents</label>
+                <select id="numExperts">
+                    <option value="3">3 Experts</option>
+                    <option value="5" selected>5 Experts</option>
+                    <option value="7">7 Experts</option>
+                    <option value="10">10 Experts</option>
+                    <option value="15">15+ Experts</option>
+                </select>
+            </div>
+            
+            <button class="btn btn-primary" id="setupBtn" style="width: 100%;">
+                ▶️ Setup Criteria Pool
+            </button>
+        </div>
+
+        <!-- Step 2: Criteria Pool -->
+        <div class="card hidden" id="step2">
+            <h2>Step 2: Define Criteria Pool</h2>
+            <div class="info-box">
+                <strong>💡 Strategy:</strong> Start with predefined criteria or add custom ones. Experts will rate the importance of each.
+            </div>
+            
+            <h3 style="margin-bottom: 1rem;">Predefined Forestry Criteria</h3>
+            <div class="criteria-list" id="predefinedCriteria"></div>
+            
+            <h3 style="margin: 2rem 0 1rem 0;">Add Custom Criteria</h3>
+            <div id="customCriteriaContainer"></div>
+            <button class="btn btn-secondary" id="addCriteriaBtn" style="margin-top: 1rem;">
+                ➕ Add Custom Criterion
+            </button>
+            
+            <button class="btn btn-primary" id="generateSurveyBtn" style="width: 100%; margin-top: 2rem;">
+                📝 Generate Survey for Experts
+            </button>
+        </div>
+
+        <!-- Step 3: Expert Survey -->
+        <div class="card hidden" id="step3">
+            <h2>Step 3: Expert Rating Survey</h2>
+            
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressBar">0%</div>
+            </div>
+            
+            <p style="text-align: center; color: var(--text-secondary); margin-bottom: 2rem;">
+                Criterion <span id="currentCriterion">1</span> of <span id="totalCriteria">-</span>
+            </p>
+            
+            <div id="surveyContainer"></div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button class="btn btn-secondary" id="prevCriterionBtn" disabled style="flex: 1;">
+                    ← Previous
+                </button>
+                <button class="btn btn-primary" id="nextCriterionBtn" style="flex: 1;">
+                    Next →
+                </button>
+            </div>
+        </div>
+
+        <!-- Step 4: Results -->
+        <div class="card hidden" id="step4">
+            <h2>Step 4: Analysis & Results</h2>
+            
+            <div class="metric-card">
+                <div class="value" id="selectedCount">-</div>
+                <div class="label">Criteria Selected for AHP Matrix</div>
+            </div>
+            
+            <div class="info-box" style="background: #d4edda; border-left-color: var(--success);">
+                <strong>✅ Criteria Selection Complete!</strong><br>
+                Based on expert ratings, the following criteria are recommended for your AHP analysis.
+            </div>
+            
+            <h3 style="margin-bottom: 1rem;">Selected Criteria (Rated ≥ 4/5)</h3>
+            <table id="resultsTable"></table>
+            
+            <h3 style="margin-top: 2rem; margin-bottom: 1rem;">All Criteria Rankings</h3>
+            <table id="allCriteriaTable"></table>
+            
+            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <button class="btn btn-primary" id="exportBtn" style="flex: 1;">
+                    📥 Export Results (Excel)
+                </button>
+                <button class="btn btn-secondary" id="exportListBtn" style="flex: 1;">
+                    📋 Copy Criteria List
+                </button>
+                <button class="btn btn-secondary" id="startOverBtn">
+                    🔄 Start Over
+                </button>
+            </div>
+            
+            <div style="margin-top: 2rem; padding: 2rem; background: linear-gradient(135deg, #e65100, #bf360c); color: white; border-radius: 12px;">
+                <h3 style="margin-bottom: 1rem; color: white;">🚀 Automatic AHP Workflow</h3>
+                <p style="opacity: 0.9; margin-bottom: 1.5rem;">
+                    Continue to build AHP hierarchy and collect pairwise comparisons from experts
+                </p>
+                <button class="btn" id="startWorkflowBtn" style="background: white; color: #e65100; width: 100%; font-size: 1.2rem; padding: 1rem;">
+                    ▶️ Start Automatic AHP Hierarchy Workflow
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- AHP Workflow Modal -->
+    <div id="workflowModal" class="workflow-modal hidden">
+        <div class="workflow-content">
+            <h2 style="color: var(--primary); margin-bottom: 1.5rem;">🎯 Automatic AHP Hierarchy Workflow</h2>
+            
+            <!-- Step 1: Define Goal -->
+            <div class="workflow-step active" id="workflowStep1">
+                <h4>Step 1: Define Decision Goal</h4>
+                <div class="form-group">
+                    <label>What is your decision goal?</label>
+                    <input type="text" id="decisionGoal" placeholder="e.g., Select Best Forest Site for Conservation">
+                </div>
+                <button class="btn btn-primary" id="step1NextBtn">Next →</button>
+            </div>
+            
+            <!-- Step 2: Hierarchy Preview -->
+            <div class="workflow-step hidden" id="workflowStep2">
+                <h4>Step 2: AHP Hierarchy Preview</h4>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                    Your hierarchy based on selected criteria:
+                </p>
+                <div class="hierarchy-preview" id="hierarchyPreview"></div>
+                <button class="btn btn-secondary" id="step2BackBtn">← Back</button>
+                <button class="btn btn-primary" id="step2NextBtn">Confirm Hierarchy →</button>
+            </div>
+            
+            <!-- Step 3: Expert Panel -->
+            <div class="workflow-step hidden" id="workflowStep3">
+                <h4>Step 3: Setup Expert Panel</h4>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                    Who will provide pairwise comparisons?
+                </p>
+                <div class="expert-panel-setup">
+                    <div class="form-group">
+                        <label>Number of Experts</label>
+                        <select id="numExperts">
+                            <option value="1">1 Expert (Single Decision Maker)</option>
+                            <option value="3" selected>3 Experts</option>
+                            <option value="5">5 Experts</option>
+                            <option value="7">7 Experts</option>
+                            <option value="10">10 Experts</option>
+                        </select>
+                    </div>
+                    <div id="expertsList"></div>
+                </div>
+                <button class="btn btn-secondary" id="step3BackBtn">← Back</button>
+                <button class="btn btn-primary" id="step3NextBtn">Setup Complete →</button>
+            </div>
+            
+            <!-- Step 4: Generate Package -->
+            <div class="workflow-step hidden" id="workflowStep4">
+                <h4>Step 4: Generate AHP Package</h4>
+                <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                    We'll create a complete package for your experts:
+                </p>
+                <div style="background: #e8f5e9; padding: 1.5rem; border-radius: 8px; margin: 1rem 0;">
+                    <strong style="color: var(--success);">✓ Package Contents:</strong>
+                    <ul style="margin: 1rem 0 0 1.5rem; line-height: 2;">
+                        <li>Decision goal and hierarchy diagram</li>
+                        <li>List of <span id="criteriaCount">-</span> criteria with descriptions</li>
+                        <li>Pairwise comparison instructions</li>
+                        <li>Survey link for each expert</li>
+                        <li>Excel template for offline completion</li>
+                    </ul>
+                </div>
+                
+                <div style="background: #fff3cd; padding: 1.5rem; border-radius: 8px; margin: 1rem 0;">
+                    <strong style="color: #856404;">📋 Next Steps:</strong>
+                    <ol style="margin: 1rem 0 0 1.5rem; line-height: 2;">
+                        <li>Download the AHP package</li>
+                        <li>Send survey links to your experts</li>
+                        <li>Collect pairwise comparison matrices</li>
+                        <li>Upload matrices to Fuzzy AHP for aggregation</li>
+                    </ol>
+                </div>
+                
+                <button class="btn btn-secondary" id="step4BackBtn">← Back</button>
+                <button class="btn btn-primary" id="step4GenerateBtn" style="font-size: 1.1rem;">
+                    📦 Generate AHP Package
+                </button>
+            </div>
+            
+            <!-- Step 5: Complete -->
+            <div class="workflow-step hidden" id="workflowStep5">
+                <h4>✅ Workflow Complete!</h4>
+                <div style="background: #d4edda; padding: 1.5rem; border-radius: 8px; margin: 1rem 0;">
+                    <p style="color: var(--success); font-size: 1.1rem; margin-bottom: 1rem;">
+                        <strong>Your AHP package has been downloaded!</strong>
+                    </p>
+                    <p style="color: var(--text-secondary);">
+                        Check your downloads folder for: <code>AHP_Package.xlsx</code>
+                    </p>
+                </div>
+                
+                <h5 style="margin-top: 2rem; margin-bottom: 1rem;">What's Next?</h5>
+                <div style="display: grid; gap: 1rem;">
+                    <button class="btn btn-primary" id="openSurveyBtn">
+                        📝 Open Pairwise Comparison Survey
+                    </button>
+                    <button class="btn btn-secondary" id="closeWorkflowBtn">
+                        ✓ Done - Close Workflow
+                    </button>
+                </div>
+            </div>
+            
+            <button id="closeModalBtn" style="position: absolute; top: 1rem; right: 1rem; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-secondary);">✕</button>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        const predefinedCriteriaPool = [
+            { id: 1, name: 'Average temperature', category: 'Climate', desc: 'Mean annual temperature suitability' },
+            { id: 2, name: 'Tree species richness', category: 'Biodiversity', desc: 'Number of tree species present' },
+            { id: 3, name: 'Canopy cover', category: 'Structure', desc: 'Percentage of canopy closure' },
+            { id: 4, name: 'Stand age distribution', category: 'Structure', desc: 'Age class diversity' },
+            { id: 5, name: 'Slope', category: 'Topography', desc: 'Terrain steepness' },
+            { id: 6, name: 'Soil quality', category: 'Site', desc: 'Soil fertility and depth' },
+            { id: 7, name: 'Water availability', category: 'Site', desc: 'Proximity to water sources' },
+            { id: 8, name: 'Accessibility', category: 'Management', desc: 'Road access and distance' },
+            { id: 9, name: 'Timber volume', category: 'Economics', desc: 'Merchantable timber quantity' },
+            { id: 10, name: 'Regeneration potential', category: 'Ecology', desc: 'Natural regeneration capacity' },
+            { id: 11, name: 'Wildlife habitat quality', category: 'Biodiversity', desc: 'Habitat value for fauna' },
+            { id: 12, name: 'Fire risk', category: 'Risk', desc: 'Wildfire susceptibility' },
+            { id: 13, name: 'Carbon sequestration', category: 'Ecosystem Services', desc: 'Carbon storage capacity' },
+            { id: 14, name: 'Erosion risk', category: 'Risk', desc: 'Soil erosion vulnerability' },
+            { id: 15, name: 'Cultural significance', category: 'Social', desc: 'Cultural and traditional value' }
+        ];
+        
+        let selectedPredefined = [];
+        let customCriteria = [];
+        let customCriteriaCounter = 0;
+        let criteriaPool = [];
+        let currentCriterionIndex = 0;
+        let ratings = {};
+        let surveyTitle = '';
+        let surveyDesc = '';
+        
+        document.getElementById('setupBtn').addEventListener('click', setupCriteriaPool);
+        document.getElementById('addCriteriaBtn').addEventListener('click', addCustomCriterion);
+        document.getElementById('generateSurveyBtn').addEventListener('click', generateSurvey);
+        document.getElementById('nextCriterionBtn').addEventListener('click', nextCriterion);
+        document.getElementById('prevCriterionBtn').addEventListener('click', prevCriterion);
+        document.getElementById('exportBtn').addEventListener('click', exportResults);
+        document.getElementById('exportListBtn').addEventListener('click', copyList);
+        document.getElementById('startOverBtn').addEventListener('click', () => location.reload());
+        
+        function setupCriteriaPool() {
+            surveyTitle = document.getElementById('surveyTitle').value || 'Criteria Selection Survey';
+            surveyDesc = document.getElementById('surveyDescription').value || '';
+            
+            // Display predefined criteria
+            const container = document.getElementById('predefinedCriteria');
+            container.innerHTML = '';
+            
+            predefinedCriteriaPool.forEach(criterion => {
+                const div = document.createElement('div');
+                div.className = 'criteria-item';
+                div.innerHTML = `
+                    <div class="criteria-header">
+                        <input type="checkbox" id="pred_${criterion.id}" value="${criterion.id}">
+                        <label for="pred_${criterion.id}" class="criteria-title">${criterion.name}</label>
+                    </div>
+                    <div class="criteria-desc">${criterion.category}: ${criterion.desc}</div>
+                `;
+                
+                const checkbox = div.querySelector('input');
+                checkbox.addEventListener('change', (e) => {
+                    if (e.target.checked) {
+                        selectedPredefined.push(criterion);
+                        div.classList.add('selected');
+                    } else {
+                        selectedPredefined = selectedPredefined.filter(c => c.id !== criterion.id);
+                        div.classList.remove('selected');
+                    }
+                });
+                
+                div.addEventListener('click', (e) => {
+                    if (e.target.tagName !== 'INPUT') {
+                        checkbox.checked = !checkbox.checked;
+                        checkbox.dispatchEvent(new Event('change'));
+                    }
+                });
+                
+                container.appendChild(div);
+            });
+            
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+        }
+        
+        let customCriteriaCounter = 0;
+        
+        function addCustomCriterion() {
+            const container = document.getElementById('customCriteriaContainer');
+            const uniqueId = 'custom_' + customCriteriaCounter;
+            
+            const div = document.createElement('div');
+            div.className = 'custom-criteria-input';
+            div.id = 'customdiv_' + customCriteriaCounter;
+            div.innerHTML = `
+                <input type="text" placeholder="Custom criterion name" id="custominput_${customCriteriaCounter}" data-custom-id="${uniqueId}">
+                <button class="btn btn-secondary" onclick="removeCustom('${uniqueId}')" style="padding: 0.5rem 1rem;">✕</button>
+            `;
+            container.appendChild(div);
+            
+            customCriteria.push({ id: uniqueId, name: '', custom: true, inputId: 'custominput_' + customCriteriaCounter });
+            customCriteriaCounter++;
+        }
+        
+        window.removeCustom = function(customId) {
+            const index = customCriteria.findIndex(c => c.id === customId);
+            if (index !== -1) {
+                const inputId = customCriteria[index].inputId;
+                customCriteria.splice(index, 1);
+                const divId = inputId.replace('custominput_', 'customdiv_');
+                const divToRemove = document.getElementById(divId);
+                if (divToRemove) {
+                    divToRemove.remove();
+                }
+            }
+        };
+        
+        function generateSurvey() {
+            // Collect all selected criteria
+            criteriaPool = [...selectedPredefined];
+            
+            // Add custom criteria with names
+            customCriteria.forEach(c => {
+                const input = document.getElementById(c.inputId);
+                if (input && input.value.trim()) {
+                    criteriaPool.push({
+                        id: c.id,
+                        name: input.value.trim(),
+                        category: 'Custom',
+                        desc: 'Custom criterion',
+                        custom: true
+                    });
+                }
+            });
+            
+            if (criteriaPool.length === 0) {
+                alert('Please select at least one criterion');
+                return;
+            }
+            
+            document.getElementById('totalCriteria').textContent = criteriaPool.length;
+            
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.remove('hidden');
+            
+            showCriterion(0);
+        }
+        
+        function showCriterion(index) {
+            if (index >= criteriaPool.length) {
+                completesurvey();
+                return;
+            }
+            
+            currentCriterionIndex = index;
+            const criterion = criteriaPool[index];
+            
+            const container = document.getElementById('surveyContainer');
+            container.innerHTML = `
+                <div class="rating-group">
+                    <h3 style="margin-bottom: 0.5rem;">${criterion.name}</h3>
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                        ${criterion.category}: ${criterion.desc}
+                    </p>
+                    
+                    <label style="font-weight: 600; margin-bottom: 1rem; display: block;">
+                        How important is this criterion for your decision?
+                    </label>
+                    
+                    <div class="rating-scale">
+                        <label class="rating-option ${ratings[criterion.id] === 1 ? 'selected' : ''}" onclick="selectRating(${criterion.id}, 1)">
+                            <input type="radio" name="rating_${criterion.id}" value="1">
+                            <div style="font-size: 1.5rem;">1</div>
+                            <div style="font-size: 0.85rem;">Not Important</div>
+                        </label>
+                        <label class="rating-option ${ratings[criterion.id] === 2 ? 'selected' : ''}" onclick="selectRating(${criterion.id}, 2)">
+                            <input type="radio" name="rating_${criterion.id}" value="2">
+                            <div style="font-size: 1.5rem;">2</div>
+                            <div style="font-size: 0.85rem;">Slightly</div>
+                        </label>
+                        <label class="rating-option ${ratings[criterion.id] === 3 ? 'selected' : ''}" onclick="selectRating(${criterion.id}, 3)">
+                            <input type="radio" name="rating_${criterion.id}" value="3">
+                            <div style="font-size: 1.5rem;">3</div>
+                            <div style="font-size: 0.85rem;">Moderately</div>
+                        </label>
+                        <label class="rating-option ${ratings[criterion.id] === 4 ? 'selected' : ''}" onclick="selectRating(${criterion.id}, 4)">
+                            <input type="radio" name="rating_${criterion.id}" value="4">
+                            <div style="font-size: 1.5rem;">4</div>
+                            <div style="font-size: 0.85rem;">Very</div>
+                        </label>
+                        <label class="rating-option ${ratings[criterion.id] === 5 ? 'selected' : ''}" onclick="selectRating(${criterion.id}, 5)">
+                            <input type="radio" name="rating_${criterion.id}" value="5">
+                            <div style="font-size: 1.5rem;">5</div>
+                            <div style="font-size: 0.85rem;">Extremely</div>
+                        </label>
+                    </div>
+                </div>
+            `;
+            
+            // Update progress
+            const progress = ((index + 1) / criteriaPool.length) * 100;
+            document.getElementById('progressBar').style.width = progress + '%';
+            document.getElementById('progressBar').textContent = Math.round(progress) + '%';
+            document.getElementById('currentCriterion').textContent = index + 1;
+            
+            // Update buttons
+            document.getElementById('prevCriterionBtn').disabled = index === 0;
+            document.getElementById('nextCriterionBtn').textContent = 
+                index === criteriaPool.length - 1 ? 'Finish ✓' : 'Next →';
+        }
+        
+        window.selectRating = function(criterionId, rating) {
+            ratings[criterionId] = rating;
+            
+            // Update visual
+            document.querySelectorAll('.rating-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            event.currentTarget.classList.add('selected');
+        };
+        
+        function nextCriterion() {
+            const currentCriterion = criteriaPool[currentCriterionIndex];
+            
+            if (!ratings[currentCriterion.id]) {
+                alert('Please rate this criterion before proceeding');
+                return;
+            }
+            
+            if (currentCriterionIndex < criteriaPool.length - 1) {
+                showCriterion(currentCriterionIndex + 1);
+            } else {
+                completeSurvey();
+            }
+        }
+        
+        function prevCriterion() {
+            if (currentCriterionIndex > 0) {
+                showCriterion(currentCriterionIndex - 1);
+            }
+        }
+        
+        function completeSurvey() {
+            // Calculate averages and select top criteria
+            const results = criteriaPool.map(c => ({
+                ...c,
+                rating: ratings[c.id] || 0,
+                selected: ratings[c.id] >= 4
+            }));
+            
+            results.sort((a, b) => b.rating - a.rating);
+            
+            const selected = results.filter(r => r.selected);
+            
+            document.getElementById('selectedCount').textContent = selected.length;
+            
+            // Display selected criteria
+            const selectedTable = document.getElementById('resultsTable');
+            selectedTable.innerHTML = `
+                <tr>
+                    <th>Rank</th>
+                    <th>Criterion</th>
+                    <th>Category</th>
+                    <th>Rating</th>
+                </tr>
+            `;
+            
+            selected.forEach((c, i) => {
+                const row = selectedTable.insertRow();
+                row.insertCell().textContent = i + 1;
+                row.insertCell().textContent = c.name;
+                row.insertCell().textContent = c.category;
+                row.insertCell().textContent = `${c.rating}/5`;
+            });
+            
+            // Display all criteria
+            const allTable = document.getElementById('allCriteriaTable');
+            allTable.innerHTML = `
+                <tr>
+                    <th>Rank</th>
+                    <th>Criterion</th>
+                    <th>Category</th>
+                    <th>Rating</th>
+                    <th>Status</th>
+                </tr>
+            `;
+            
+            results.forEach((c, i) => {
+                const row = allTable.insertRow();
+                row.insertCell().textContent = i + 1;
+                row.insertCell().textContent = c.name;
+                row.insertCell().textContent = c.category;
+                row.insertCell().textContent = `${c.rating}/5`;
+                const statusCell = row.insertCell();
+                statusCell.textContent = c.selected ? '✓ Selected' : 'Not selected';
+                statusCell.style.color = c.selected ? 'var(--success)' : 'var(--text-secondary)';
+                statusCell.style.fontWeight = c.selected ? '600' : 'normal';
+            });
+            
+            document.getElementById('step3').classList.add('hidden');
+            document.getElementById('step4').classList.remove('hidden');
+            document.getElementById('step4').scrollIntoView({ behavior: 'smooth' });
+            
+            window.surveyResults = results;
+        }
+        
+        function exportResults() {
+            const wb = XLSX.utils.book_new();
+            
+            // Summary
+            const summary = [
+                [surveyTitle],
+                [''],
+                ['Survey Description', surveyDesc],
+                ['Total Criteria Evaluated', criteriaPool.length],
+                ['Criteria Selected (≥4)', window.surveyResults.filter(r => r.selected).length],
+                ['Date', new Date().toLocaleString()],
+                [''],
+                ['Selected Criteria for AHP Matrix']
+            ];
+            
+            const ws1 = XLSX.utils.aoa_to_sheet(summary);
+            XLSX.utils.book_append_sheet(wb, ws1, 'Summary');
+            
+            // Selected Criteria
+            const selectedData = [
+                ['Rank', 'Criterion', 'Category', 'Rating']
+            ];
+            
+            window.surveyResults.filter(r => r.selected).forEach((c, i) => {
+                selectedData.push([i + 1, c.name, c.category, c.rating]);
+            });
+            
+            const ws2 = XLSX.utils.aoa_to_sheet(selectedData);
+            XLSX.utils.book_append_sheet(wb, ws2, 'Selected Criteria');
+            
+            // All Results
+            const allData = [
+                ['Rank', 'Criterion', 'Category', 'Rating', 'Selected']
+            ];
+            
+            window.surveyResults.forEach((c, i) => {
+                allData.push([i + 1, c.name, c.category, c.rating, c.selected ? 'Yes' : 'No']);
+            });
+            
+            const ws3 = XLSX.utils.aoa_to_sheet(allData);
+            XLSX.utils.book_append_sheet(wb, ws3, 'All Criteria');
+            
+            XLSX.writeFile(wb, 'criteria_selection_results.xlsx');
+        }
+        
+        function copyList() {
+            const selected = window.surveyResults.filter(r => r.selected);
+            const list = selected.map(c => c.name).join('\n');
+            
+            navigator.clipboard.writeText(list).then(() => {
+                alert(`✓ Copied ${selected.length} criteria to clipboard!\n\nYou can now paste them into the AHP Survey.`);
+            });
+        }
+        
+        // ============================================
+        // AHP WORKFLOW FUNCTIONS
+        // ============================================
+        
+        let workflowData = {
+            goal: '',
+            criteria: [],
+            experts: [],
+            numExperts: 3
+        };
+        
+        let listenersSetup = false;
+        
+        document.getElementById('startWorkflowBtn').addEventListener('click', startWorkflow);
+        
+        function startWorkflow() {
+            console.log('=== startWorkflow called ===');
+            
+            // Get selected criteria from results
+            workflowData.criteria = window.surveyResults.filter(r => r.selected);
+            console.log('Selected criteria:', workflowData.criteria.length);
+            
+            if (workflowData.criteria.length < 2) {
+                alert('You need at least 2 criteria to build an AHP hierarchy');
+                return;
+            }
+            
+            document.getElementById('workflowModal').classList.remove('hidden');
+            document.getElementById('criteriaCount').textContent = workflowData.criteria.length;
+            
+            console.log('Setting up listeners...');
+            // Setup event listeners for workflow buttons
+            setupWorkflowListeners();
+        }
+        
+        function setupWorkflowListeners() {
+            if (listenersSetup) return; // Prevent duplicate listeners
+            
+            console.log('Setting up workflow listeners...');
+            
+            // Step 1
+            const step1Btn = document.getElementById('step1NextBtn');
+            console.log('Step 1 button:', step1Btn);
+            if (step1Btn) {
+                step1Btn.addEventListener('click', function() {
+                    console.log('Step 1 Next clicked');
+                    completeStep1();
+                });
+            }
+            
+            // Step 2
+            const step2BackBtn = document.getElementById('step2BackBtn');
+            const step2NextBtn = document.getElementById('step2NextBtn');
+            if (step2BackBtn) step2BackBtn.addEventListener('click', backToStep1);
+            if (step2NextBtn) step2NextBtn.addEventListener('click', completeStep2);
+            
+            // Step 3
+            const numExpertsSelect = document.getElementById('numExperts');
+            const step3BackBtn = document.getElementById('step3BackBtn');
+            const step3NextBtn = document.getElementById('step3NextBtn');
+            if (numExpertsSelect) numExpertsSelect.addEventListener('change', updateExpertList);
+            if (step3BackBtn) step3BackBtn.addEventListener('click', backToStep2);
+            if (step3NextBtn) step3NextBtn.addEventListener('click', completeStep3);
+            
+            // Step 4
+            const step4BackBtn = document.getElementById('step4BackBtn');
+            const step4GenerateBtn = document.getElementById('step4GenerateBtn');
+            if (step4BackBtn) step4BackBtn.addEventListener('click', backToStep3);
+            if (step4GenerateBtn) step4GenerateBtn.addEventListener('click', generatePackage);
+            
+            // Step 5
+            const openSurveyBtn = document.getElementById('openSurveyBtn');
+            const closeWorkflowBtn = document.getElementById('closeWorkflowBtn');
+            if (openSurveyBtn) openSurveyBtn.addEventListener('click', openPairwiseSurvey);
+            if (closeWorkflowBtn) closeWorkflowBtn.addEventListener('click', closeWorkflow);
+            
+            // Modal close
+            const closeModalBtn = document.getElementById('closeModalBtn');
+            if (closeModalBtn) closeModalBtn.addEventListener('click', closeWorkflow);
+            
+            listenersSetup = true;
+            console.log('Workflow listeners setup complete');
+        }
+        
+        function closeWorkflow() {
+            document.getElementById('workflowModal').classList.add('hidden');
+            // Reset workflow steps
+            document.querySelectorAll('.workflow-step').forEach(step => {
+                step.classList.add('hidden');
+                step.classList.remove('active', 'completed');
+            });
+            document.getElementById('workflowStep1').classList.remove('hidden');
+            document.getElementById('workflowStep1').classList.add('active');
+            listenersSetup = false; // Allow re-setup of listeners
+        }
+        
+        function completeStep1() {
+            console.log('=== completeStep1 called ===');
+            
+            const goalInput = document.getElementById('decisionGoal');
+            console.log('Goal input element:', goalInput);
+            
+            const goal = goalInput ? goalInput.value.trim() : '';
+            console.log('Goal value:', goal);
+            
+            if (!goal) {
+                alert('Please enter your decision goal');
+                return;
+            }
+            
+            workflowData.goal = goal;
+            console.log('Goal saved to workflowData');
+            
+            // Show hierarchy preview
+            const hierarchyDiv = document.getElementById('hierarchyPreview');
+            console.log('Hierarchy div:', hierarchyDiv);
+            
+            let html = `<div style="text-align: center; font-weight: 600; color: var(--accent); margin-bottom: 1rem;">
+                GOAL: ${goal}
+            </div>
+            <div style="text-align: center; margin: 1rem 0;">↓</div>
+            <div style="text-align: center; font-weight: 600; margin-bottom: 0.5rem;">CRITERIA:</div>`;
+            
+            workflowData.criteria.forEach((c, i) => {
+                html += `<div style="padding: 0.5rem; margin: 0.25rem 0; background: #f8f9fa; border-radius: 4px;">
+                    ${i + 1}. ${c.name}
+                </div>`;
+            });
+            
+            hierarchyDiv.innerHTML = html;
+            console.log('Hierarchy preview updated');
+            
+            // Move to step 2
+            const step1 = document.getElementById('workflowStep1');
+            const step2 = document.getElementById('workflowStep2');
+            
+            console.log('Step 1 element:', step1);
+            console.log('Step 2 element:', step2);
+            
+            step1.classList.remove('active');
+            step1.classList.add('completed');
+            step2.classList.remove('hidden');
+            step2.classList.add('active');
+            
+            console.log('=== Step 2 should now be visible ===');
+        };
+        
+        window.backToStep1 = function() {
+            document.getElementById('workflowStep2').classList.add('hidden');
+            document.getElementById('workflowStep2').classList.remove('active');
+            document.getElementById('workflowStep1').classList.remove('completed');
+            document.getElementById('workflowStep1').classList.add('active');
+        };
+        
+        window.completeStep2 = function() {
+            document.getElementById('workflowStep2').classList.remove('active');
+            document.getElementById('workflowStep2').classList.add('completed');
+            document.getElementById('workflowStep3').classList.remove('hidden');
+            document.getElementById('workflowStep3').classList.add('active');
+            updateExpertList();
+        };
+        
+        window.backToStep2 = function() {
+            document.getElementById('workflowStep3').classList.add('hidden');
+            document.getElementById('workflowStep3').classList.remove('active');
+            document.getElementById('workflowStep2').classList.remove('completed');
+            document.getElementById('workflowStep2').classList.add('active');
+        };
+        
+        window.updateExpertList = function() {
+            const num = parseInt(document.getElementById('numExperts').value);
+            workflowData.numExperts = num;
+            const container = document.getElementById('expertsList');
+            
+            container.innerHTML = '<h5 style="margin: 1rem 0 0.5rem 0;">Expert Information:</h5>';
+            
+            for (let i = 0; i < num; i++) {
+                const div = document.createElement('div');
+                div.className = 'expert-input-row';
+                div.innerHTML = `
+                    <input type="text" placeholder="Expert ${i + 1} name" id="expert_name_${i}" value="Expert ${i + 1}">
+                    <input type="email" placeholder="Email" id="expert_email_${i}">
+                    <span style="padding: 0.5rem; color: var(--success);">✓</span>
+                `;
+                container.appendChild(div);
+            }
+        };
+        
+        window.completeStep3 = function() {
+            // Collect expert info
+            workflowData.experts = [];
+            for (let i = 0; i < workflowData.numExperts; i++) {
+                const name = document.getElementById(`expert_name_${i}`).value || `Expert ${i + 1}`;
+                const email = document.getElementById(`expert_email_${i}`).value || '';
+                workflowData.experts.push({ name, email });
+            }
+            
+            document.getElementById('workflowStep3').classList.remove('active');
+            document.getElementById('workflowStep3').classList.add('completed');
+            document.getElementById('workflowStep4').classList.remove('hidden');
+            document.getElementById('workflowStep4').classList.add('active');
+        };
+        
+        window.backToStep3 = function() {
+            document.getElementById('workflowStep4').classList.add('hidden');
+            document.getElementById('workflowStep4').classList.remove('active');
+            document.getElementById('workflowStep3').classList.remove('completed');
+            document.getElementById('workflowStep3').classList.add('active');
+        };
+        
+        window.generatePackage = function() {
+            const wb = XLSX.utils.book_new();
+            
+            // Sheet 1: Project Overview
+            const overview = [
+                ['AHP Project Package'],
+                [''],
+                ['Decision Goal', workflowData.goal],
+                ['Number of Criteria', workflowData.criteria.length],
+                ['Number of Experts', workflowData.numExperts],
+                ['Date Created', new Date().toLocaleString()],
+                [''],
+                ['Project Status', 'Ready for Expert Input'],
+                [''],
+                ['Instructions'],
+                ['1. Review the hierarchy and criteria descriptions'],
+                ['2. Each expert should complete pairwise comparisons'],
+                ['3. Collect all comparison matrices'],
+                ['4. Upload to Fuzzy AHP tool for aggregation']
+            ];
+            
+            const ws1 = XLSX.utils.aoa_to_sheet(overview);
+            XLSX.utils.book_append_sheet(wb, ws1, 'Overview');
+            
+            // Sheet 2: Hierarchy
+            const hierarchy = [
+                ['AHP Hierarchy Structure'],
+                [''],
+                ['Level 1: Goal'],
+                ['', workflowData.goal],
+                [''],
+                ['Level 2: Criteria'],
+                ['Rank', 'Criterion', 'Category', 'Description', 'Importance Rating']
+            ];
+            
+            workflowData.criteria.forEach((c, i) => {
+                hierarchy.push([i + 1, c.name, c.category, c.desc, c.rating + '/5']);
+            });
+            
+            const ws2 = XLSX.utils.aoa_to_sheet(hierarchy);
+            XLSX.utils.book_append_sheet(wb, ws2, 'Hierarchy');
+            
+            // Sheet 3: Expert Panel
+            const expertPanel = [
+                ['Expert Panel Roster'],
+                [''],
+                ['Expert ID', 'Name', 'Email', 'Status']
+            ];
+            
+            workflowData.experts.forEach((e, i) => {
+                expertPanel.push([`E${i + 1}`, e.name, e.email, 'Pending']);
+            });
+            
+            const ws3 = XLSX.utils.aoa_to_sheet(expertPanel);
+            XLSX.utils.book_append_sheet(wb, ws3, 'Expert Panel');
+            
+            // Sheet 4: Pairwise Comparison Template
+            const n = workflowData.criteria.length;
+            const pairwise = [
+                ['Pairwise Comparison Matrix Template'],
+                [''],
+                ['Instructions: Compare each pair of criteria'],
+                ['Scale: 1=Equal, 3=Moderate, 5=Strong, 7=Very Strong, 9=Extreme'],
+                [''],
+                ['Matrix:']
+            ];
+            
+            // Header row
+            const headerRow = [''];
+            workflowData.criteria.forEach(c => headerRow.push(c.name));
+            pairwise.push(headerRow);
+            
+            // Matrix rows
+            for (let i = 0; i < n; i++) {
+                const row = [workflowData.criteria[i].name];
+                for (let j = 0; j < n; j++) {
+                    if (i === j) {
+                        row.push(1);
+                    } else if (i < j) {
+                        row.push(''); // Upper triangle - to be filled
+                    } else {
+                        row.push('=1/R' + String.fromCharCode(66 + j) + (i + 8)); // Auto-calculate reciprocal
+                    }
+                }
+                pairwise.push(row);
+            }
+            
+            const ws4 = XLSX.utils.aoa_to_sheet(pairwise);
+            XLSX.utils.book_append_sheet(wb, ws4, 'Comparison Template');
+            
+            // Sheet 5: Instructions
+            const instructions = [
+                ['Pairwise Comparison Instructions'],
+                [''],
+                ['What is Pairwise Comparison?'],
+                ['You will compare criteria two at a time to determine relative importance'],
+                [''],
+                ['The Saaty Scale (1-9)'],
+                ['1 = Equal importance'],
+                ['3 = Moderate importance of one over another'],
+                ['5 = Strong importance'],
+                ['7 = Very strong importance'],
+                ['9 = Extreme importance'],
+                ['2,4,6,8 = Intermediate values'],
+                [''],
+                ['How to Complete'],
+                ['1. Open the "Comparison Template" sheet'],
+                ['2. For each empty cell in the upper triangle, enter a value from 1-9'],
+                ['3. The lower triangle will auto-calculate (reciprocals)'],
+                ['4. Save your file as: YourName_Comparisons.xlsx'],
+                ['5. Send to project coordinator'],
+                [''],
+                ['Example'],
+                ['If Criterion A is "strongly more important" than Criterion B, enter 5'],
+                ['The reciprocal (B vs A) will automatically be 1/5 = 0.2']
+            ];
+            
+            const ws5 = XLSX.utils.aoa_to_sheet(instructions);
+            XLSX.utils.book_append_sheet(wb, ws5, 'Instructions');
+            
+            // Sheet 6: Survey Links
+            const surveyLinks = [
+                ['Online Survey Links'],
+                [''],
+                ['Share these links with your experts for online completion:'],
+                [''],
+                ['Expert', 'Survey Link']
+            ];
+            
+            // In a real implementation, these would be actual survey links
+            workflowData.experts.forEach(e => {
+                surveyLinks.push([e.name, 'https://your-ahp-survey.com/?id=' + Math.random().toString(36).substr(2, 9)]);
+            });
+            
+            surveyLinks.push(['']);
+            surveyLinks.push(['Note: Experts can either:']);
+            surveyLinks.push(['1. Complete the online survey (link above)']);
+            surveyLinks.push(['2. Fill the Excel template and email back']);
+            
+            const ws6 = XLSX.utils.aoa_to_sheet(surveyLinks);
+            XLSX.utils.book_append_sheet(wb, ws6, 'Survey Links');
+            
+            // Download the workbook
+            XLSX.writeFile(wb, 'AHP_Package.xlsx');
+            
+            // Move to completion step
+            document.getElementById('workflowStep4').classList.remove('active');
+            document.getElementById('workflowStep4').classList.add('completed');
+            document.getElementById('workflowStep5').classList.remove('hidden');
+            document.getElementById('workflowStep5').classList.add('active');
+        }
+        
+        function openPairwiseSurvey() {
+            // Store criteria in sessionStorage to pass to pairwise survey
+            const criteriaList = workflowData.criteria.map(c => c.name);
+            sessionStorage.setItem('ahp_criteria', JSON.stringify(criteriaList));
+            sessionStorage.setItem('ahp_goal', workflowData.goal);
+            
+            // Open pairwise survey in parent window if in iframe, otherwise new tab
+            if (window.parent !== window) {
+                window.parent.postMessage({ action: 'openPairwiseSurvey', criteria: criteriaList }, '*');
+            } else {
+                window.open('ahp-survey.html', '_blank');
+            }
+            
+            closeWorkflow();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,1066 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fuzzy AHP Decision Analysis</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        :root {
+            --primary: #1a3a52;
+            --secondary: #2d5f7f;
+            --accent: #e85d04;
+            --success: #2d6a4f;
+            --error: #c1121f;
+            --bg-main: #fafafa;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border: #e0e0e0;
+            --shadow: rgba(0, 0, 0, 0.08);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e8ecf1 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            background: var(--primary);
+            color: white;
+            padding: 2.5rem 0;
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 20px var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -10%;
+            width: 500px;
+            height: 500px;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+        
+        header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            position: relative;
+            z-index: 1;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-top: 0.5rem;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 12px var(--shadow);
+            border: 1px solid var(--border);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.12);
+        }
+        
+        .card h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 3px solid var(--accent);
+            display: inline-block;
+        }
+        
+        .file-upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            background: var(--bg-main);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .file-upload-area:hover {
+            border-color: var(--accent);
+            background: #fff5f0;
+        }
+        
+        .file-upload-area.dragover {
+            border-color: var(--accent);
+            background: #fff5f0;
+            transform: scale(1.02);
+        }
+        
+        .btn {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.1rem;
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #d45500;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(232, 93, 4, 0.3);
+        }
+        
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-secondary:hover {
+            background: #236080;
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        .file-list {
+            margin-top: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+        
+        .file-item {
+            background: white;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.95rem;
+        }
+        
+        .file-item .remove {
+            color: var(--error);
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+            font-size: 1.1rem;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.875rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: 'Crimson Pro', serif;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        
+        .criteria-input {
+            font-family: 'Crimson Pro', serif !important;
+        }
+        
+        #criteriaInputs {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+        
+        th, td {
+            padding: 0.875rem;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        
+        th {
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:nth-child(even) {
+            background: var(--bg-main);
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, var(--secondary) 0%, var(--primary) 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px var(--shadow);
+        }
+        
+        .metric-card h3 {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        
+        .metric-card .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .status-message {
+            padding: 1rem 1.5rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            font-weight: 600;
+            display: none;
+        }
+        
+        .status-message.success {
+            background: #d4edda;
+            color: var(--success);
+            border: 1px solid var(--success);
+            display: block;
+        }
+        
+        .status-message.error {
+            background: #f8d7da;
+            color: var(--error);
+            border: 1px solid var(--error);
+            display: block;
+        }
+        
+        #barChart {
+            margin-top: 2rem;
+            width: 100%;
+            height: 400px;
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            margin-top: 2rem;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid var(--border);
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+            
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            
+            .card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>Fuzzy AHP Decision Analysis</h1>
+            <p>Multi-Criteria Decision Making with Fuzzy Aggregation</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- File Upload Section -->
+        <div class="card">
+            <h2>1. Upload Data Files</h2>
+            <div class="file-upload-area" id="dropZone">
+                <p style="font-size: 1.2rem; margin-bottom: 1rem;">📁 Drop Excel files here or click to browse</p>
+                <p style="color: var(--text-secondary); margin-bottom: 0.5rem;">Upload at least 2 Excel (.xlsx) files containing comparison matrices</p>
+                <p style="color: var(--accent); font-weight: 600; font-size: 0.95rem; margin-bottom: 1rem;">💡 Tip: Include row/column headers in your Excel files for automatic criterion name detection!</p>
+                <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" multiple>
+                <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                    Select Files
+                </button>
+            </div>
+            <div class="file-list" id="fileList"></div>
+        </div>
+
+        <!-- Criteria Naming Section -->
+        <div class="card hidden" id="criteriaNamingSection">
+            <h2>1.5. Name Your Criteria</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">
+                <span id="autoDetectMessage"></span>
+                Give meaningful names to your criteria for better understanding of results
+            </p>
+            <div id="criteriaInputs" class="form-row"></div>
+        </div>
+
+        <!-- Parameters Section -->
+        <div class="card">
+            <h2>2. Set Parameters</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="criteriaCount">Number of Criteria</label>
+                    <select id="criteriaCount">
+                        <option value="3">3 Criteria</option>
+                        <option value="4">4 Criteria</option>
+                        <option value="5">5 Criteria</option>
+                        <option value="6">6 Criteria</option>
+                        <option value="7">7 Criteria</option>
+                        <option value="8">8 Criteria</option>
+                        <option value="9">9 Criteria</option>
+                        <option value="10">10 Criteria</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="alphaValue">Alpha Value (λ)</label>
+                    <input type="number" id="alphaValue" min="0" max="1" step="0.01" value="0.5" placeholder="0.5">
+                </div>
+            </div>
+            
+            <div style="background: #e8f4f8; padding: 1rem; border-radius: 6px; margin-top: 1rem; border-left: 4px solid var(--secondary);">
+                <p style="margin: 0; color: var(--text-primary);">
+                    💡 <strong>Need to adjust inconsistent matrices?</strong> Try our 
+                    <a href="readjust-ahp.html" style="color: var(--accent); font-weight: 600;">Re-adjust AHP tool</a> 
+                    for interactive consistency improvement.
+                </p>
+            </div>
+        </div>
+
+        <!-- Calculate Button -->
+        <div class="card">
+            <button class="btn btn-primary" id="calculateBtn" style="width: 100%; justify-content: center; font-size: 1.2rem; padding: 1.25rem;">
+                🚀 Calculate Fuzzy AHP
+            </button>
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 1rem;">Processing data...</p>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="card hidden" id="resultsSection">
+            <h2>Results</h2>
+            
+            <div class="results-grid">
+                <div class="metric-card">
+                    <h3>Consistency Ratio (CR)</h3>
+                    <div class="value" id="crValue">-</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Lambda Max (λmax)</h3>
+                    <div class="value" id="lambdaMax">-</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Consistency Index (CI)</h3>
+                    <div class="value" id="ciValue">-</div>
+                </div>
+            </div>
+            
+            <div class="status-message" id="statusMessage"></div>
+            
+            <h3 style="margin-top: 2rem; margin-bottom: 1rem; font-size: 1.5rem;">Aggregated Matrix (Ag)</h3>
+            <div style="overflow-x: auto;">
+                <table id="aggregatedMatrix"></table>
+            </div>
+            
+            <h3 style="margin-top: 2rem; margin-bottom: 1rem; font-size: 1.5rem;">Criteria Weights & Rankings</h3>
+            <div style="overflow-x: auto;">
+                <table id="weightsTable"></table>
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="barChart"></canvas>
+            </div>
+            
+            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <button class="btn btn-secondary" id="exportBtn" title="Download results as Excel file (.xlsx) - Your browser will ask where to save">
+                    📥 Export Results (Excel)
+                </button>
+                <button class="btn btn-secondary" id="exportChartBtn" title="Download chart as PNG image - Your browser will ask where to save">
+                    📊 Export Chart
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let uploadedFiles = [];
+        let filesData = [];
+        let criteriaNames = [];
+        
+        // Random Index values for consistency calculation
+        const randomIndex = {
+            3: 0.58, 4: 0.90, 5: 1.12, 6: 1.24, 7: 1.32,
+            8: 1.41, 9: 1.45, 10: 1.49
+        };
+        
+        // Drag and drop functionality
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+        
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+        
+        function handleFiles(files) {
+            if (files.length < 2) {
+                alert('Please upload at least 2 files');
+                return;
+            }
+            
+            uploadedFiles = Array.from(files);
+            displayFileList();
+            readFiles();
+        }
+        
+        function displayFileList() {
+            const fileList = document.getElementById('fileList');
+            fileList.innerHTML = '';
+            
+            uploadedFiles.forEach((file, index) => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <span>${file.name}</span>
+                    <span class="remove" onclick="removeFile(${index})">✕</span>
+                `;
+                fileList.appendChild(fileItem);
+            });
+        }
+        
+        function removeFile(index) {
+            uploadedFiles.splice(index, 1);
+            filesData.splice(index, 1);
+            displayFileList();
+            
+            if (uploadedFiles.length === 0) {
+                document.getElementById('criteriaNamingSection').classList.add('hidden');
+            }
+        }
+        
+        function readFiles() {
+            filesData = [];
+            let extractedCriteriaNames = [];
+            
+            const promises = uploadedFiles.map(file => {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = (e) => {
+                        try {
+                            const data = new Uint8Array(e.target.result);
+                            const workbook = XLSX.read(data, {type: 'array'});
+                            const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                            const jsonData = XLSX.utils.sheet_to_json(firstSheet, {header: 1, defval: ''});
+                            resolve(jsonData);
+                        } catch (error) {
+                            reject(error);
+                        }
+                    };
+                    reader.readAsArrayBuffer(file);
+                });
+            });
+            
+            Promise.all(promises).then(data => {
+                // Process first file to extract criterion names
+                if (data.length > 0 && data[0].length > 0) {
+                    const firstFile = data[0];
+                    
+                    // Check if first row/column contains text (criterion names)
+                    const hasHeaderRow = firstFile[0] && firstFile[0].some(cell => 
+                        typeof cell === 'string' && cell.trim() !== '' && isNaN(cell)
+                    );
+                    
+                    const hasHeaderColumn = firstFile.some(row => 
+                        row[0] && typeof row[0] === 'string' && row[0].trim() !== '' && isNaN(row[0])
+                    );
+                    
+                    if (hasHeaderRow && hasHeaderColumn) {
+                        // Extract criteria names from first row (skip first cell which is usually empty or label)
+                        extractedCriteriaNames = firstFile[0].slice(1)
+                            .filter(cell => cell !== undefined && cell !== '')
+                            .map(cell => String(cell).trim());
+                        
+                        // Alternatively, could use first column
+                        // extractedCriteriaNames = firstFile.slice(1).map(row => String(row[0]).trim());
+                        
+                        // Remove header row and column, convert to numeric matrix
+                        filesData = data.map(sheet => {
+                            return sheet.slice(1)  // Skip header row
+                                .map(row => row.slice(1)  // Skip header column
+                                    .filter(cell => cell !== undefined && cell !== '')
+                                    .map(cell => {
+                                        const num = Number(cell);
+                                        return isNaN(num) ? 0 : num;
+                                    })
+                                );
+                        });
+                    } else {
+                        // No headers - treat as pure numeric matrix
+                        filesData = data.map(sheet => {
+                            return sheet
+                                .filter(row => row.some(cell => cell !== undefined && cell !== ''))
+                                .map(row => row.filter(cell => cell !== undefined && cell !== '')
+                                    .map(cell => {
+                                        const num = Number(cell);
+                                        return isNaN(num) ? 0 : num;
+                                    })
+                                );
+                        });
+                    }
+                } else {
+                    filesData = data.map(sheet => {
+                        return sheet
+                            .filter(row => row.some(cell => cell !== undefined && cell !== ''))
+                            .map(row => row.filter(cell => cell !== undefined && cell !== '')
+                                .map(cell => {
+                                    const num = Number(cell);
+                                    return isNaN(num) ? 0 : num;
+                                })
+                            );
+                    });
+                }
+                
+                // Show criteria naming section after files are loaded
+                showCriteriaNaming(extractedCriteriaNames);
+            }).catch(error => {
+                console.error('Error reading files:', error);
+                alert('Error reading Excel files. Please check file format.');
+            });
+        }
+        
+        function showCriteriaNaming(extractedNames = []) {
+            const n = parseInt(document.getElementById('criteriaCount').value);
+            const criteriaInputsDiv = document.getElementById('criteriaInputs');
+            criteriaInputsDiv.innerHTML = '';
+            
+            // Use extracted names if available, otherwise use defaults
+            if (extractedNames.length >= n) {
+                criteriaNames = extractedNames.slice(0, n);
+            } else if (extractedNames.length > 0) {
+                // Use what we have and fill the rest with defaults
+                criteriaNames = [...extractedNames];
+                for (let i = extractedNames.length; i < n; i++) {
+                    criteriaNames.push(`Criterion ${i+1}`);
+                }
+            } else {
+                // No extracted names, use all defaults
+                criteriaNames = Array.from({length: n}, (_, i) => `Criterion ${i+1}`);
+            }
+            
+            // Create input fields for each criterion
+            for (let i = 0; i < n; i++) {
+                const formGroup = document.createElement('div');
+                formGroup.className = 'form-group';
+                formGroup.innerHTML = `
+                    <label for="criteria${i}">Criterion ${i+1}</label>
+                    <input type="text" id="criteria${i}" class="criteria-input" 
+                           value="${criteriaNames[i]}" 
+                           placeholder="Enter criterion name"
+                           data-index="${i}">
+                `;
+                criteriaInputsDiv.appendChild(formGroup);
+            }
+            
+            // Add event listeners to update criteria names
+            document.querySelectorAll('.criteria-input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const index = parseInt(e.target.dataset.index);
+                    criteriaNames[index] = e.target.value || `Criterion ${index+1}`;
+                });
+            });
+            
+            document.getElementById('criteriaNamingSection').classList.remove('hidden');
+            
+            // Show notification if names were extracted
+            if (extractedNames.length > 0) {
+                const notification = document.createElement('div');
+                notification.className = 'status-message success';
+                notification.style.display = 'block';
+                notification.style.marginTop = '1rem';
+                notification.innerHTML = `✓ Criterion names automatically extracted from Excel file headers!`;
+                criteriaInputsDiv.parentElement.insertBefore(notification, criteriaInputsDiv);
+                
+                setTimeout(() => notification.remove(), 5000);
+            }
+        }
+        
+        // Update criteria naming when criteria count changes
+        document.getElementById('criteriaCount').addEventListener('change', () => {
+            if (uploadedFiles.length > 0) {
+                showCriteriaNaming(criteriaNames.length > 0 ? criteriaNames : []);
+            }
+        });
+        
+        document.getElementById('calculateBtn').addEventListener('click', calculate);
+        
+        function calculate() {
+            if (filesData.length < 2) {
+                alert('Please upload at least 2 files');
+                return;
+            }
+            
+            const n = parseInt(document.getElementById('criteriaCount').value);
+            const alpha = parseFloat(document.getElementById('alphaValue').value) || 0.5;
+            const mu = 1 - alpha;
+            
+            // Validate matrix dimensions
+            for (let file of filesData) {
+                if (file.length < n || file[0].length < n) {
+                    alert(`Matrix dimensions don't match the selected criteria count (${n}x${n})`);
+                    return;
+                }
+            }
+            
+            // Show loading
+            document.getElementById('loading').classList.add('active');
+            document.getElementById('resultsSection').classList.add('hidden');
+            
+            setTimeout(() => {
+                try {
+                    // Initialize matrices
+                    let l = JSON.parse(JSON.stringify(filesData[0].slice(0, n).map(row => row.slice(0, n))));
+                    let m_temp = JSON.parse(JSON.stringify(filesData[0].slice(0, n).map(row => row.slice(0, n))));
+                    let u = JSON.parse(JSON.stringify(filesData[0].slice(0, n).map(row => row.slice(0, n))));
+                    
+                    // Aggregate matrices
+                    for (let k = 1; k < filesData.length; k++) {
+                        const B = filesData[k];
+                        for (let i = 0; i < n; i++) {
+                            for (let j = 0; j < n; j++) {
+                                l[i][j] = Math.min(l[i][j], B[i][j]);
+                                m_temp[i][j] = m_temp[i][j] * B[i][j];
+                                u[i][j] = Math.max(u[i][j], B[i][j]);
+                            }
+                        }
+                    }
+                    
+                    // Calculate geometric mean for m
+                    const m = m_temp.map(row => row.map(val => Math.pow(val, 1/filesData.length)));
+                    
+                    // Calculate aggregated matrix Ag
+                    const Ag = [];
+                    for (let i = 0; i < n; i++) {
+                        Ag[i] = [];
+                        for (let j = 0; j < n; j++) {
+                            if (i <= j) {
+                                Ag[i][j] = mu * ((m[i][j] - l[i][j]) * alpha + l[i][j]) + 
+                                          (1 - mu) * (u[i][j] - (u[i][j] - m[i][j]) * alpha);
+                            } else {
+                                Ag[i][j] = 1 / (mu * ((m[j][i] - l[j][i]) * alpha + l[j][i]) + 
+                                          (1 - mu) * (u[j][i] - (u[j][i] - m[j][i]) * alpha));
+                            }
+                        }
+                    }
+                    
+                    // Calculate eigenvalues and eigenvectors
+                    const eigenResult = powerMethod(Ag);
+                    const lambdaMax = eigenResult.eigenvalue;
+                    const eigenvector = eigenResult.eigenvector;
+                    
+                    // Normalize weights
+                    const sum = eigenvector.reduce((a, b) => a + b, 0);
+                    const weights = eigenvector.map(v => v / sum);
+                    
+                    // Calculate consistency metrics
+                    const CI = (lambdaMax - n) / (n - 1);
+                    const CR = CI / randomIndex[n];
+                    
+                    // Display results
+                    displayResults(Ag, weights, CR, lambdaMax, CI, n);
+                    
+                } catch (error) {
+                    console.error('Calculation error:', error);
+                    alert('Error during calculation: ' + error.message);
+                } finally {
+                    document.getElementById('loading').classList.remove('active');
+                }
+            }, 500);
+        }
+        
+        function powerMethod(matrix, maxIterations = 100, tolerance = 1e-10) {
+            const n = matrix.length;
+            let v = new Array(n).fill(1);
+            let eigenvalue = 0;
+            
+            for (let iter = 0; iter < maxIterations; iter++) {
+                // Matrix-vector multiplication
+                const newV = new Array(n).fill(0);
+                for (let i = 0; i < n; i++) {
+                    for (let j = 0; j < n; j++) {
+                        newV[i] += matrix[i][j] * v[j];
+                    }
+                }
+                
+                // Calculate eigenvalue (Rayleigh quotient)
+                const newEigenvalue = newV.reduce((sum, val) => sum + val, 0) / v.reduce((sum, val) => sum + val, 0);
+                
+                // Normalize
+                const norm = Math.sqrt(newV.reduce((sum, val) => sum + val * val, 0));
+                v = newV.map(val => val / norm);
+                
+                // Check convergence
+                if (Math.abs(newEigenvalue - eigenvalue) < tolerance) {
+                    eigenvalue = newEigenvalue;
+                    break;
+                }
+                
+                eigenvalue = newEigenvalue;
+            }
+            
+            return { eigenvalue, eigenvector: v };
+        }
+        
+        function displayResults(Ag, weights, CR, lambdaMax, CI, n) {
+            // Update metrics
+            document.getElementById('crValue').textContent = CR.toFixed(4);
+            document.getElementById('lambdaMax').textContent = lambdaMax.toFixed(4);
+            document.getElementById('ciValue').textContent = CI.toFixed(4);
+            
+            // Status message
+            const statusMsg = document.getElementById('statusMessage');
+            if (CR < 0.1) {
+                statusMsg.className = 'status-message success';
+                statusMsg.textContent = '✓ Data are consistent (CR < 0.1)';
+            } else {
+                statusMsg.className = 'status-message error';
+                statusMsg.textContent = '⚠ Revise the judgment matrix (CR ≥ 0.1) - Try our Re-adjust AHP tool for interactive improvement';
+            }
+            
+            // Display aggregated matrix
+            const matrixTable = document.getElementById('aggregatedMatrix');
+            matrixTable.innerHTML = '';
+            
+            const headerRow = matrixTable.insertRow();
+            headerRow.insertCell().textContent = '';
+            for (let i = 0; i < n; i++) {
+                const th = headerRow.insertCell();
+                th.textContent = criteriaNames[i] || `C${i+1}`;
+                th.style.maxWidth = '150px';
+                th.style.overflow = 'hidden';
+                th.style.textOverflow = 'ellipsis';
+                th.title = criteriaNames[i] || `C${i+1}`;
+            }
+            
+            for (let i = 0; i < n; i++) {
+                const row = matrixTable.insertRow();
+                const rowHeader = row.insertCell();
+                rowHeader.innerHTML = `<strong>${criteriaNames[i] || `C${i+1}`}</strong>`;
+                rowHeader.style.maxWidth = '150px';
+                rowHeader.style.overflow = 'hidden';
+                rowHeader.style.textOverflow = 'ellipsis';
+                rowHeader.title = criteriaNames[i] || `C${i+1}`;
+                for (let j = 0; j < n; j++) {
+                    row.insertCell().textContent = Ag[i][j].toFixed(4);
+                }
+            }
+            
+            // Display weights and rankings
+            const weightsTable = document.getElementById('weightsTable');
+            weightsTable.innerHTML = `
+                <tr>
+                    <th>Criterion</th>
+                    <th>Weight</th>
+                    <th>Percentage</th>
+                    <th>Rank</th>
+                </tr>
+            `;
+            
+            const rankings = weights.map((w, i) => ({index: i, weight: w}))
+                .sort((a, b) => b.weight - a.weight)
+                .map((item, rank) => ({...item, rank: rank + 1}))
+                .sort((a, b) => a.index - b.index);
+            
+            for (let i = 0; i < n; i++) {
+                const row = weightsTable.insertRow();
+                const nameCell = row.insertCell();
+                nameCell.textContent = criteriaNames[i] || `Criterion ${i+1}`;
+                nameCell.style.maxWidth = '200px';
+                nameCell.style.overflow = 'hidden';
+                nameCell.style.textOverflow = 'ellipsis';
+                nameCell.title = criteriaNames[i] || `Criterion ${i+1}`;
+                row.insertCell().textContent = weights[i].toFixed(6);
+                row.insertCell().textContent = (weights[i] * 100).toFixed(2) + '%';
+                row.insertCell().textContent = rankings[i].rank;
+            }
+            
+            // Create bar chart
+            createBarChart(weights, n);
+            
+            // Show results section
+            document.getElementById('resultsSection').classList.remove('hidden');
+            document.getElementById('resultsSection').scrollIntoView({behavior: 'smooth'});
+        }
+        
+        let chartInstance = null;
+        
+        function createBarChart(weights, n) {
+            const ctx = document.getElementById('barChart').getContext('2d');
+            
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+            
+            const labels = criteriaNames.slice(0, n).map((name, i) => name || `Criterion ${i+1}`);
+            const percentages = weights.map(w => w * 100);
+            
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Weight (%)',
+                        data: percentages,
+                        backgroundColor: 'rgba(232, 93, 4, 0.8)',
+                        borderColor: 'rgba(232, 93, 4, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                autoSkip: false,
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return context.parsed.y.toFixed(2) + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Export functionality
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const n = parseInt(document.getElementById('criteriaCount').value);
+            
+            // Create workbook
+            const wb = XLSX.utils.book_new();
+            
+            // Sheet 1: Summary
+            const summaryData = [
+                ['Fuzzy AHP Analysis Results'],
+                [''],
+                ['Consistency Metrics'],
+                ['Consistency Ratio (CR)', document.getElementById('crValue').textContent],
+                ['Lambda Max', document.getElementById('lambdaMax').textContent],
+                ['Consistency Index (CI)', document.getElementById('ciValue').textContent],
+                ['Status', document.getElementById('statusMessage').textContent],
+                [''],
+                ['Analysis Date', new Date().toLocaleString()],
+                ['Number of Criteria', n],
+                ['Alpha Value', document.getElementById('alphaValue').value]
+            ];
+            
+            const ws1 = XLSX.utils.aoa_to_sheet(summaryData);
+            XLSX.utils.book_append_sheet(wb, ws1, 'Summary');
+            
+            // Sheet 2: Aggregated Matrix
+            const agMatrixData = [['Aggregated Matrix']];
+            agMatrixData.push(['']); // Empty row
+            
+            // Header row
+            const headerRow = [''];
+            for (let i = 0; i < n; i++) {
+                headerRow.push(criteriaNames[i] || `Criterion ${i+1}`);
+            }
+            agMatrixData.push(headerRow);
+            
+            // Matrix rows
+            const agTable = document.getElementById('aggregatedMatrix');
+            for (let i = 0; i < n; i++) {
+                const row = [criteriaNames[i] || `Criterion ${i+1}`];
+                for (let j = 0; j < n; j++) {
+                    row.push(parseFloat(agTable.rows[i+1].cells[j+1].textContent));
+                }
+                agMatrixData.push(row);
+            }
+            
+            const ws2 = XLSX.utils.aoa_to_sheet(agMatrixData);
+            XLSX.utils.book_append_sheet(wb, ws2, 'Aggregated Matrix');
+            
+            // Sheet 3: Weights and Rankings
+            const weightsData = [['Criteria Weights and Rankings']];
+            weightsData.push(['']); // Empty row
+            weightsData.push(['Criterion', 'Weight', 'Percentage', 'Rank']);
+            
+            const weightsTable = document.getElementById('weightsTable');
+            for (let i = 1; i < weightsTable.rows.length; i++) {
+                const row = weightsTable.rows[i];
+                weightsData.push([
+                    row.cells[0].textContent,
+                    parseFloat(row.cells[1].textContent),
+                    row.cells[2].textContent,
+                    parseInt(row.cells[3].textContent)
+                ]);
+            }
+            
+            const ws3 = XLSX.utils.aoa_to_sheet(weightsData);
+            XLSX.utils.book_append_sheet(wb, ws3, 'Weights & Rankings');
+            
+            // Export the workbook
+            XLSX.writeFile(wb, 'fuzzy_ahp_results.xlsx');
+        });
+        
+        document.getElementById('exportChartBtn').addEventListener('click', () => {
+            const canvas = document.getElementById('barChart');
+            
+            // Convert canvas to blob
+            canvas.toBlob((blob) => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'fuzzy_ahp_chart.png';
+                
+                // Trigger download - browser will ask user where to save
+                a.click();
+                
+                // Clean up
+                setTimeout(() => URL.revokeObjectURL(url), 100);
+            }, 'image/png');
+        });
+    </script>
+</body>
+</html>

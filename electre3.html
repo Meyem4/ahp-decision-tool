@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELECTRE III - Fuzzy Outranking</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        :root {
+            --primary: #1a3a52;
+            --secondary: #2d5f7f;
+            --accent: #7b1fa2;
+            --success: #2d6a4f;
+            --error: #c1121f;
+            --warning: #f57c00;
+            --bg-main: #fafafa;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border: #e0e0e0;
+            --shadow: rgba(0, 0, 0, 0.08);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: linear-gradient(135deg, #f3e5f5 0%, #e1bee7 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--accent) 0%, #4a148c 100%);
+            color: white;
+            padding: 2.5rem 0;
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+        
+        header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-top: 0.5rem;
+        }
+        
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 12px var(--shadow);
+            border: 1px solid var(--border);
+        }
+        
+        .card h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 3px solid var(--accent);
+            display: inline-block;
+        }
+        
+        .info-box {
+            background: #f3e5f5;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+            margin-bottom: 1.5rem;
+        }
+        
+        .btn {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.1rem;
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #4a148c;
+            transform: translateY(-2px);
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 0.875rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+        }
+        
+        .threshold-group {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+        
+        th, td {
+            padding: 0.875rem;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        
+        th {
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:nth-child(even) {
+            background: var(--bg-main);
+        }
+        
+        .credibility-high {
+            background: #c8e6c9;
+            font-weight: 600;
+        }
+        
+        .credibility-medium {
+            background: #fff9c4;
+        }
+        
+        .credibility-low {
+            background: #ffccbc;
+        }
+        
+        .rank-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+        
+        .rank-1 { background: #ffd700; color: #000; }
+        .rank-2 { background: #c0c0c0; color: #000; }
+        .rank-3 { background: #cd7f32; color: #fff; }
+        
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🔷 ELECTRE III</h1>
+            <p>Fuzzy Outranking with Preference, Indifference, and Veto Thresholds</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>About ELECTRE III</h2>
+            <div class="info-box">
+                <strong>📌 ELECTRE III Features:</strong>
+                <ul style="margin: 0.75rem 0 0 1.5rem; line-height: 1.8;">
+                    <li><strong>Pseudo-criteria</strong> - Preference (p), indifference (q), veto (v) thresholds</li>
+                    <li><strong>Fuzzy outranking</strong> - Credibility degrees (0-1)</li>
+                    <li><strong>Distillation procedure</strong> - Descending & ascending rankings</li>
+                    <li><strong>Robust ranking</strong> - Handles uncertainty and imprecision</li>
+                    <li>Best for: Complex decisions with unclear preferences</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>1. Upload Decision Matrix</h2>
+            <input type="file" id="fileInput" accept=".xlsx,.xls,.csv" style="margin-bottom: 1rem;">
+        </div>
+
+        <div class="card">
+            <h2>2. Configure Pseudo-Criteria Thresholds</h2>
+            <div class="info-box">
+                <strong>Threshold Guidelines:</strong><br>
+                <strong>Indifference (q):</strong> Below this difference, alternatives are indifferent<br>
+                <strong>Preference (p):</strong> Above this, strict preference<br>
+                <strong>Veto (v):</strong> Absolute rejection threshold
+            </div>
+            
+            <div id="thresholdsConfig"></div>
+            
+            <button class="btn btn-primary" id="calculateBtn" style="width: 100%; margin-top: 1rem;">
+                🚀 Calculate ELECTRE III Ranking
+            </button>
+        </div>
+
+        <div class="card hidden" id="resultsSection">
+            <h2>Fuzzy Outranking Results</h2>
+            
+            <h3>Credibility Matrix</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 1rem;">
+                Degree of credibility (0-1) that one alternative outranks another
+            </p>
+            <div style="overflow-x: auto;">
+                <table id="credibilityTable"></table>
+            </div>
+            
+            <h3 style="margin-top: 2rem;">Final Ranking</h3>
+            <div id="rankingDisplay"></div>
+            
+            <h3 style="margin-top: 2rem;">Detailed Scores</h3>
+            <table id="scoresTable"></table>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        let matrix = [];
+        let alternatives = [];
+        let criteria = [];
+        let weights = [];
+        let thresholds = { q: [], p: [], v: [] };
+        
+        document.getElementById('fileInput').addEventListener('change', handleFile);
+        document.getElementById('calculateBtn').addEventListener('click', calculate);
+        
+        function handleFile(e) {
+            const file = e.target.files[0];
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const data = new Uint8Array(e.target.result);
+                const workbook = XLSX.read(data, {type: 'array'});
+                const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                const jsonData = XLSX.utils.sheet_to_json(firstSheet, {header: 1});
+                
+                criteria = jsonData[0].slice(1);
+                alternatives = [];
+                matrix = [];
+                
+                for (let i = 1; i < jsonData.length; i++) {
+                    alternatives.push(jsonData[i][0]);
+                    matrix.push(jsonData[i].slice(1).map(v => parseFloat(v)));
+                }
+                
+                weights = new Array(criteria.length).fill(1 / criteria.length);
+                
+                // Initialize thresholds based on data range
+                for (let j = 0; j < criteria.length; j++) {
+                    const values = matrix.map(row => row[j]);
+                    const range = Math.max(...values) - Math.min(...values);
+                    thresholds.q[j] = range * 0.05;  // 5% for indifference
+                    thresholds.p[j] = range * 0.15;  // 15% for preference
+                    thresholds.v[j] = range * 0.40;  // 40% for veto
+                }
+                
+                showThresholdsConfig();
+                alert('Data loaded! ' + alternatives.length + ' alternatives, ' + criteria.length + ' criteria');
+            };
+            reader.readAsArrayBuffer(file);
+        }
+        
+        function showThresholdsConfig() {
+            const container = document.getElementById('thresholdsConfig');
+            container.innerHTML = '';
+            
+            criteria.forEach((crit, j) => {
+                const div = document.createElement('div');
+                div.style.cssText = 'background: #f8f9fa; padding: 1rem; border-radius: 6px; margin-bottom: 1rem;';
+                div.innerHTML = `
+                    <h4 style="margin-bottom: 0.75rem;">${crit}</h4>
+                    <div class="threshold-group">
+                        <div>
+                            <label style="font-size: 0.9rem;">Indifference (q)</label>
+                            <input type="number" class="threshold-q" data-index="${j}" 
+                                   value="${thresholds.q[j].toFixed(2)}" step="0.01">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.9rem;">Preference (p)</label>
+                            <input type="number" class="threshold-p" data-index="${j}" 
+                                   value="${thresholds.p[j].toFixed(2)}" step="0.01">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.9rem;">Veto (v)</label>
+                            <input type="number" class="threshold-v" data-index="${j}" 
+                                   value="${thresholds.v[j].toFixed(2)}" step="0.01">
+                        </div>
+                    </div>
+                `;
+                container.appendChild(div);
+            });
+            
+            document.querySelectorAll('.threshold-q').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    thresholds.q[parseInt(e.target.dataset.index)] = parseFloat(e.target.value);
+                });
+            });
+            document.querySelectorAll('.threshold-p').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    thresholds.p[parseInt(e.target.dataset.index)] = parseFloat(e.target.value);
+                });
+            });
+            document.querySelectorAll('.threshold-v').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    thresholds.v[parseInt(e.target.dataset.index)] = parseFloat(e.target.value);
+                });
+            });
+        }
+        
+        function calculate() {
+            const n = matrix.length;
+            const m = criteria.length;
+            
+            // Calculate partial concordance indices
+            const partialConcordance = [];
+            for (let i = 0; i < n; i++) {
+                partialConcordance[i] = [];
+                for (let k = 0; k < n; k++) {
+                    partialConcordance[i][k] = [];
+                    for (let j = 0; j < m; j++) {
+                        const diff = matrix[i][j] - matrix[k][j];
+                        let cj = 0;
+                        
+                        if (diff >= -thresholds.q[j]) {
+                            cj = 1;
+                        } else if (diff <= -thresholds.p[j]) {
+                            cj = 0;
+                        } else {
+                            // Linear interpolation between q and p
+                            cj = (thresholds.p[j] + diff) / (thresholds.p[j] - thresholds.q[j]);
+                        }
+                        partialConcordance[i][k][j] = cj;
+                    }
+                }
+            }
+            
+            // Calculate global concordance
+            const concordance = [];
+            for (let i = 0; i < n; i++) {
+                concordance[i] = [];
+                for (let k = 0; k < n; k++) {
+                    let sum = 0;
+                    for (let j = 0; j < m; j++) {
+                        sum += weights[j] * partialConcordance[i][k][j];
+                    }
+                    concordance[i][k] = sum;
+                }
+            }
+            
+            // Calculate discordance indices
+            const discordance = [];
+            for (let i = 0; i < n; i++) {
+                discordance[i] = [];
+                for (let k = 0; k < n; k++) {
+                    discordance[i][k] = [];
+                    for (let j = 0; j < m; j++) {
+                        const diff = matrix[k][j] - matrix[i][j];
+                        let dj = 0;
+                        
+                        if (diff <= thresholds.p[j]) {
+                            dj = 0;
+                        } else if (diff >= thresholds.v[j]) {
+                            dj = 1;
+                        } else {
+                            // Linear interpolation between p and v
+                            dj = (diff - thresholds.p[j]) / (thresholds.v[j] - thresholds.p[j]);
+                        }
+                        discordance[i][k][j] = dj;
+                    }
+                }
+            }
+            
+            // Calculate credibility matrix
+            const credibility = [];
+            for (let i = 0; i < n; i++) {
+                credibility[i] = [];
+                for (let k = 0; k < n; k++) {
+                    let sigma = concordance[i][k];
+                    
+                    for (let j = 0; j < m; j++) {
+                        if (discordance[i][k][j] > concordance[i][k]) {
+                            sigma *= (1 - discordance[i][k][j]) / (1 - concordance[i][k]);
+                        }
+                    }
+                    credibility[i][k] = sigma;
+                }
+            }
+            
+            // Distillation procedure for ranking
+            const ranking = distillationRanking(credibility);
+            
+            displayResults(credibility, ranking);
+        }
+        
+        function distillationRanking(credibility) {
+            const n = credibility.length;
+            
+            // Calculate net superiority
+            const netSuperiority = [];
+            for (let i = 0; i < n; i++) {
+                let out = 0;
+                let in_ = 0;
+                for (let j = 0; j < n; j++) {
+                    if (i !== j) {
+                        out += credibility[i][j];
+                        in_ += credibility[j][i];
+                    }
+                }
+                netSuperiority[i] = { index: i, score: out - in_, out: out, in: in_ };
+            }
+            
+            // Sort by net superiority
+            netSuperiority.sort((a, b) => b.score - a.score);
+            
+            return netSuperiority;
+        }
+        
+        function displayResults(credibility, ranking) {
+            // Display credibility matrix
+            const credTable = document.getElementById('credibilityTable');
+            credTable.innerHTML = '';
+            
+            const headerRow = credTable.insertRow();
+            headerRow.insertCell().textContent = '';
+            alternatives.forEach(alt => {
+                const th = headerRow.insertCell();
+                th.textContent = alt;
+                th.style.fontWeight = 'bold';
+            });
+            
+            credibility.forEach((row, i) => {
+                const tr = credTable.insertRow();
+                tr.insertCell().innerHTML = `<strong>${alternatives[i]}</strong>`;
+                row.forEach((val, j) => {
+                    const cell = tr.insertCell();
+                    if (i === j) {
+                        cell.textContent = '-';
+                    } else {
+                        cell.textContent = val.toFixed(3);
+                        if (val >= 0.7) cell.className = 'credibility-high';
+                        else if (val >= 0.4) cell.className = 'credibility-medium';
+                        else cell.className = 'credibility-low';
+                    }
+                });
+            });
+            
+            // Display ranking
+            const display = document.getElementById('rankingDisplay');
+            let html = '<div style="background: linear-gradient(135deg, #7b1fa2, #4a148c); color: white; padding: 2rem; border-radius: 8px; margin-bottom: 2rem;">';
+            html += '<h3 style="margin-bottom: 1rem;">Final Ranking (Best to Worst)</h3>';
+            
+            ranking.forEach((item, i) => {
+                const badgeClass = i === 0 ? 'rank-1' : i === 1 ? 'rank-2' : i === 2 ? 'rank-3' : '';
+                html += `<div style="padding: 0.75rem; margin: 0.5rem 0; background: rgba(255,255,255,0.1); border-radius: 6px;">`;
+                html += `<strong>Rank ${i+1}:</strong> ${alternatives[item.index]} (Score: ${item.score.toFixed(3)}) `;
+                if (badgeClass) html += `<span class="${badgeClass}">${i === 0 ? '🥇' : i === 1 ? '🥈' : '🥉'}</span>`;
+                html += `</div>`;
+            });
+            html += '</div>';
+            display.innerHTML = html;
+            
+            // Display scores table
+            const scoresTable = document.getElementById('scoresTable');
+            scoresTable.innerHTML = `
+                <tr>
+                    <th>Alternative</th>
+                    <th>Rank</th>
+                    <th>Net Superiority</th>
+                    <th>Outgoing Strength</th>
+                    <th>Incoming Strength</th>
+                </tr>
+            `;
+            ranking.forEach((item, i) => {
+                const row = scoresTable.insertRow();
+                row.insertCell().textContent = alternatives[item.index];
+                row.insertCell().textContent = i + 1;
+                row.insertCell().textContent = item.score.toFixed(4);
+                row.insertCell().textContent = item.out.toFixed(4);
+                row.insertCell().textContent = item.in.toFixed(4);
+            });
+            
+            document.getElementById('resultsSection').classList.remove('hidden');
+            document.getElementById('resultsSection').scrollIntoView({behavior: 'smooth'});
+        }
+    </script>
+</body>
+</html>

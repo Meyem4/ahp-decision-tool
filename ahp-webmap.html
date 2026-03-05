@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AHP Web Mapping - Raster Suitability Analysis</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        :root {
+            --primary: #1a3a52;
+            --secondary: #2d5f7f;
+            --accent: #2d862d;
+            --success: #2d6a4f;
+            --error: #c1121f;
+            --warning: #f57c00;
+            --bg-main: #fafafa;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border: #e0e0e0;
+            --shadow: rgba(0, 0, 0, 0.08);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: #f5f5f5;
+            color: var(--text-primary);
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--accent) 0%, #1e5a1e 100%);
+            color: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 2px 10px var(--shadow);
+            z-index: 1000;
+        }
+        
+        header h1 {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+        
+        header p {
+            font-size: 0.95rem;
+            opacity: 0.9;
+        }
+        
+        .main-container {
+            display: flex;
+            flex: 1;
+            overflow: hidden;
+        }
+        
+        .sidebar {
+            width: 380px;
+            background: var(--bg-card);
+            box-shadow: 2px 0 10px var(--shadow);
+            overflow-y: auto;
+            z-index: 500;
+        }
+        
+        .sidebar-section {
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border);
+        }
+        
+        .sidebar-section h3 {
+            font-size: 1.2rem;
+            color: var(--primary);
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid var(--accent);
+        }
+        
+        .form-group {
+            margin-bottom: 1rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 0.95rem;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.5rem;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            font-size: 0.9rem;
+            font-family: 'Crimson Pro', serif;
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+        }
+        
+        .btn {
+            font-family: 'Crimson Pro', serif;
+            font-size: 0.95rem;
+            padding: 0.6rem 1.2rem;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            width: 100%;
+            justify-content: center;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #1e5a1e;
+        }
+        
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+            margin-top: 0.5rem;
+        }
+        
+        .btn-small {
+            padding: 0.4rem 0.8rem;
+            font-size: 0.85rem;
+        }
+        
+        .layer-card {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+            border: 2px solid var(--border);
+            transition: all 0.3s;
+        }
+        
+        .layer-card:hover {
+            border-color: var(--accent);
+        }
+        
+        .layer-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 0.5rem;
+        }
+        
+        .layer-name {
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .layer-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+        
+        .weight-input {
+            width: 70px;
+            padding: 0.25rem;
+            text-align: center;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+        }
+        
+        .upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 6px;
+            padding: 1.5rem;
+            text-align: center;
+            background: #fafafa;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--accent);
+            background: #e8f5e9;
+        }
+        
+        .upload-area.dragover {
+            border-color: var(--accent);
+            background: #e8f5e9;
+        }
+        
+        input[type="file"] {
+            display: none;
+        }
+        
+        #map {
+            flex: 1;
+            position: relative;
+        }
+        
+        .info-box {
+            background: #e8f5e9;
+            padding: 1rem;
+            border-radius: 4px;
+            border-left: 4px solid var(--accent);
+            margin-bottom: 1rem;
+            font-size: 0.9rem;
+        }
+        
+        .warning-box {
+            background: #fff3cd;
+            border-left-color: var(--warning);
+            color: #856404;
+        }
+        
+        .legend {
+            background: white;
+            padding: 1rem;
+            border-radius: 4px;
+            box-shadow: 0 2px 10px var(--shadow);
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 0.5rem;
+            font-size: 0.9rem;
+        }
+        
+        .legend-color {
+            width: 35px;
+            height: 20px;
+            margin-right: 0.75rem;
+            border: 1px solid #ccc;
+            border-radius: 2px;
+        }
+        
+        .metric-display {
+            background: linear-gradient(135deg, var(--accent) 0%, #1e5a1e 100%);
+            color: white;
+            padding: 1rem;
+            border-radius: 4px;
+            text-align: center;
+            margin-top: 1rem;
+        }
+        
+        .metric-display .value {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .metric-display .label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+        
+        .opacity-slider {
+            width: 100%;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .layer-badge {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+        
+        .badge-benefit {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .badge-cost {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .remove-btn {
+            color: var(--error);
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0.25rem 0.5rem;
+        }
+        
+        .remove-btn:hover {
+            background: #ffebee;
+            border-radius: 4px;
+        }
+        
+        @media (max-width: 768px) {
+            .main-container {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+                max-height: 50vh;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>🗺️ AHP Web Mapping</h1>
+        <p>Upload Rasters → Set Weights → Visualize Suitability</p>
+    </header>
+
+    <div class="main-container">
+        <div class="sidebar">
+            <!-- Step 1: Upload Rasters -->
+            <div class="sidebar-section">
+                <h3>📤 Step 1: Upload Raster Layers</h3>
+                <div class="info-box">
+                    <strong>Supported formats:</strong> GeoTIFF (.tif, .tiff), ASCII Grid (.asc), PNG/JPG with coordinates
+                </div>
+                
+                <div class="upload-area" id="uploadArea">
+                    <p style="font-size: 1.1rem; margin-bottom: 0.5rem;">📁 Drop raster files here</p>
+                    <p style="font-size: 0.9rem; color: var(--text-secondary);">or click to browse</p>
+                    <input type="file" id="fileInput" multiple accept=".tif,.tiff,.asc,.png,.jpg,.jpeg">
+                </div>
+                
+                <button class="btn btn-secondary btn-small" id="addLayerBtn" style="margin-top: 1rem;">
+                    ➕ Add Another Layer
+                </button>
+            </div>
+
+            <!-- Step 2: Configure Layers -->
+            <div class="sidebar-section">
+                <h3>⚙️ Step 2: Configure Layers</h3>
+                <div id="layersList">
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                        No layers uploaded yet. Upload raster files above.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Step 3: Set Weights -->
+            <div class="sidebar-section hidden" id="weightsSection">
+                <h3>⚖️ Step 3: Set Criteria Weights</h3>
+                <div class="info-box warning-box">
+                    <strong>⚠️ Weights must sum to 1.0</strong><br>
+                    Current sum: <span id="weightSum">0.00</span>
+                </div>
+                <div id="weightsList"></div>
+            </div>
+
+            <!-- Step 4: Calculate -->
+            <div class="sidebar-section hidden" id="calculateSection">
+                <h3>🚀 Step 4: Calculate Suitability</h3>
+                <button class="btn btn-primary" id="calculateBtn" disabled>
+                    Calculate Suitability Map
+                </button>
+                <div class="metric-display hidden" id="progressDisplay">
+                    <div class="value" id="progressValue">0%</div>
+                    <div class="label">Processing...</div>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div class="sidebar-section hidden" id="resultsSection">
+                <h3>📊 Results</h3>
+                <div class="metric-display">
+                    <div class="value" id="pixelsAnalyzed">-</div>
+                    <div class="label">Pixels Analyzed</div>
+                </div>
+                
+                <div style="margin-top: 1rem;">
+                    <label style="font-weight: 600; margin-bottom: 0.5rem; display: block;">
+                        Suitability Map Opacity
+                    </label>
+                    <input type="range" class="opacity-slider" id="opacitySlider" 
+                           min="0" max="100" value="70">
+                    <span id="opacityValue">70%</span>
+                </div>
+                
+                <button class="btn btn-secondary" id="exportBtn" style="margin-top: 1rem;">
+                    📥 Export Suitability Map
+                </button>
+                <button class="btn btn-secondary" id="downloadRasterBtn">
+                    🗺️ Download as GeoTIFF
+                </button>
+            </div>
+
+            <!-- Reclassification -->
+            <div class="sidebar-section hidden" id="reclassSection">
+                <h3>🎨 Reclassification</h3>
+                <div class="info-box">
+                    <strong>Reclassify continuous suitability into discrete classes</strong>
+                </div>
+                
+                <div class="form-group">
+                    <label>Classification Method</label>
+                    <select id="reclassMethod">
+                        <option value="equal">Equal Interval</option>
+                        <option value="quantile">Quantile (Equal Count)</option>
+                        <option value="natural">Natural Breaks (Jenks)</option>
+                        <option value="custom">Custom Breaks</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label>Number of Classes</label>
+                    <select id="numClasses">
+                        <option value="3">3 Classes</option>
+                        <option value="4">4 Classes</option>
+                        <option value="5" selected>5 Classes</option>
+                        <option value="6">6 Classes</option>
+                        <option value="7">7 Classes</option>
+                    </select>
+                </div>
+                
+                <div class="form-group hidden" id="customBreaksDiv">
+                    <label>Custom Break Values (comma-separated, 0-1)</label>
+                    <input type="text" id="customBreaks" placeholder="e.g., 0.2, 0.4, 0.6, 0.8">
+                </div>
+                
+                <div class="form-group">
+                    <label>Class Names (comma-separated)</label>
+                    <input type="text" id="classNames" placeholder="e.g., Poor, Low, Moderate, Good, Excellent">
+                </div>
+                
+                <button class="btn btn-primary" id="reclassifyBtn">
+                    🎨 Apply Reclassification
+                </button>
+                
+                <div id="reclassStats" style="margin-top: 1rem; display: none;">
+                    <h4 style="font-size: 1rem; margin-bottom: 0.5rem;">Class Statistics</h4>
+                    <div id="classStatsTable"></div>
+                </div>
+                
+                <button class="btn btn-secondary" id="exportReclassBtn" style="margin-top: 1rem; display: none;">
+                    📥 Export Reclassified Map
+                </button>
+            </div>
+
+            <!-- Legend -->
+            <div class="sidebar-section">
+                <h3>📊 Legend</h3>
+                <div class="legend" id="legendDiv">
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">
+                        Calculate suitability to see legend
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div id="map"></div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/geotiff@2.0.7/dist-browser/geotiff.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/plotty@0.4.8/src/plotty.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script>
+        // Initialize map
+        const map = L.map('map').setView([49.2827, -123.1207], 10);
+        
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '© OpenStreetMap contributors',
+            maxZoom: 18
+        }).addTo(map);
+        
+        let rasterLayers = [];
+        let suitabilityLayer = null;
+        let layerData = [];
+        
+        // Event listeners
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        
+        uploadArea.addEventListener('click', () => fileInput.click());
+        
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('dragover');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('dragover');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('dragover');
+            handleFiles(e.dataTransfer.files);
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            handleFiles(e.target.files);
+        });
+        
+        document.getElementById('addLayerBtn').addEventListener('click', () => {
+            fileInput.click();
+        });
+        
+        document.getElementById('calculateBtn').addEventListener('click', calculateSuitability);
+        document.getElementById('exportBtn').addEventListener('click', exportResults);
+        document.getElementById('opacitySlider').addEventListener('input', updateOpacity);
+        document.getElementById('reclassMethod').addEventListener('change', handleReclassMethodChange);
+        document.getElementById('reclassifyBtn').addEventListener('click', applyReclassification);
+        document.getElementById('exportReclassBtn').addEventListener('click', exportReclassified);
+        
+        async function handleFiles(files) {
+            for (let file of files) {
+                await loadRasterFile(file);
+            }
+        }
+        
+        async function loadRasterFile(file) {
+            const fileName = file.name;
+            const extension = fileName.split('.').pop().toLowerCase();
+            
+            if (fileName.endsWith('.tif') || fileName.endsWith('.tiff')) {
+                await loadGeoTIFF(file);
+            } else if (extension === 'asc') {
+                await loadASCII(file);
+            } else if (extension === 'png' || extension === 'jpg' || extension === 'jpeg') {
+                await loadImageAsRaster(file);
+            } else {
+                alert(`Unsupported file format: ${extension}`);
+            }
+        }
+        
+        async function loadGeoTIFF(file) {
+            try {
+                const arrayBuffer = await file.arrayBuffer();
+                const tiff = await GeoTIFF.fromArrayBuffer(arrayBuffer);
+                const image = await tiff.getImage();
+                const data = await image.readRasters();
+                const bbox = image.getBoundingBox();
+                
+                const layer = {
+                    name: file.name.replace(/\.(tif|tiff)$/i, ''),
+                    data: data[0],
+                    width: image.getWidth(),
+                    height: image.getHeight(),
+                    bbox: bbox,
+                    bounds: [[bbox[1], bbox[0]], [bbox[3], bbox[2]]],
+                    type: 'benefit',
+                    weight: 0.2,
+                    visible: true
+                };
+                
+                layerData.push(layer);
+                addLayerToMap(layer);
+                updateLayersList();
+                
+                // Fit map to first layer
+                if (layerData.length === 1) {
+                    map.fitBounds(layer.bounds);
+                }
+                
+            } catch (error) {
+                console.error('Error loading GeoTIFF:', error);
+                alert('Error loading GeoTIFF file. Make sure it\'s a valid GeoTIFF.');
+            }
+        }
+        
+        async function loadASCII(file) {
+            try {
+                const text = await file.text();
+                const lines = text.trim().split('\n');
+                
+                // Parse header
+                const header = {};
+                let dataStartLine = 0;
+                for (let i = 0; i < lines.length; i++) {
+                    const line = lines[i].trim();
+                    if (line.match(/^[a-zA-Z]/)) {
+                        const parts = line.split(/\s+/);
+                        header[parts[0].toLowerCase()] = parseFloat(parts[1]);
+                        dataStartLine = i + 1;
+                    } else {
+                        break;
+                    }
+                }
+                
+                // Parse data
+                const ncols = header.ncols;
+                const nrows = header.nrows;
+                const xllcorner = header.xllcorner || 0;
+                const yllcorner = header.yllcorner || 0;
+                const cellsize = header.cellsize || 1;
+                const nodata = header.nodata_value || -9999;
+                
+                const data = new Float32Array(ncols * nrows);
+                let idx = 0;
+                
+                for (let i = dataStartLine; i < lines.length && idx < data.length; i++) {
+                    const values = lines[i].trim().split(/\s+/).map(v => parseFloat(v));
+                    for (let val of values) {
+                        data[idx++] = val === nodata ? NaN : val;
+                    }
+                }
+                
+                const layer = {
+                    name: file.name.replace('.asc', ''),
+                    data: data,
+                    width: ncols,
+                    height: nrows,
+                    bbox: [xllcorner, yllcorner, xllcorner + ncols * cellsize, yllcorner + nrows * cellsize],
+                    bounds: [[yllcorner, xllcorner], [yllcorner + nrows * cellsize, xllcorner + ncols * cellsize]],
+                    type: 'benefit',
+                    weight: 0.2,
+                    visible: true
+                };
+                
+                layerData.push(layer);
+                addLayerToMap(layer);
+                updateLayersList();
+                
+                if (layerData.length === 1) {
+                    map.fitBounds(layer.bounds);
+                }
+                
+            } catch (error) {
+                console.error('Error loading ASCII Grid:', error);
+                alert('Error loading ASCII Grid file.');
+            }
+        }
+        
+        async function loadImageAsRaster(file) {
+            // Prompt for coordinates
+            const lat = prompt('Enter center latitude (e.g., 49.28):', '49.28');
+            const lng = prompt('Enter center longitude (e.g., -123.12):', '-123.12');
+            const size = prompt('Enter approximate size in degrees (e.g., 0.1):', '0.1');
+            
+            if (!lat || !lng || !size) {
+                alert('Coordinates required to load image as raster');
+                return;
+            }
+            
+            const centerLat = parseFloat(lat);
+            const centerLng = parseFloat(lng);
+            const sizeNum = parseFloat(size);
+            
+            const img = new Image();
+            const url = URL.createObjectURL(file);
+            
+            img.onload = () => {
+                const canvas = document.createElement('canvas');
+                canvas.width = img.width;
+                canvas.height = img.height;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0);
+                
+                const imageData = ctx.getImageData(0, 0, img.width, img.height);
+                const data = new Float32Array(img.width * img.height);
+                
+                // Convert to grayscale
+                for (let i = 0; i < data.length; i++) {
+                    const r = imageData.data[i * 4];
+                    const g = imageData.data[i * 4 + 1];
+                    const b = imageData.data[i * 4 + 2];
+                    data[i] = (r + g + b) / 3;
+                }
+                
+                const layer = {
+                    name: file.name.replace(/\.(png|jpg|jpeg)$/i, ''),
+                    data: data,
+                    width: img.width,
+                    height: img.height,
+                    bbox: [centerLng - sizeNum/2, centerLat - sizeNum/2, 
+                           centerLng + sizeNum/2, centerLat + sizeNum/2],
+                    bounds: [[centerLat - sizeNum/2, centerLng - sizeNum/2], 
+                             [centerLat + sizeNum/2, centerLng + sizeNum/2]],
+                    type: 'benefit',
+                    weight: 0.2,
+                    visible: true
+                };
+                
+                layerData.push(layer);
+                addLayerToMap(layer);
+                updateLayersList();
+                
+                if (layerData.length === 1) {
+                    map.fitBounds(layer.bounds);
+                }
+                
+                URL.revokeObjectURL(url);
+            };
+            
+            img.src = url;
+        }
+        
+        function addLayerToMap(layer) {
+            // Create canvas for visualization
+            const canvas = document.createElement('canvas');
+            canvas.width = layer.width;
+            canvas.height = layer.height;
+            const ctx = canvas.getContext('2d');
+            const imageData = ctx.createImageData(layer.width, layer.height);
+            
+            // Normalize and colorize
+            const values = Array.from(layer.data).filter(v => !isNaN(v));
+            const min = Math.min(...values);
+            const max = Math.max(...values);
+            
+            for (let i = 0; i < layer.data.length; i++) {
+                const value = layer.data[i];
+                if (isNaN(value)) {
+                    imageData.data[i * 4 + 3] = 0; // Transparent
+                } else {
+                    const normalized = (value - min) / (max - min);
+                    const color = getColorForValue(normalized);
+                    imageData.data[i * 4] = color[0];
+                    imageData.data[i * 4 + 1] = color[1];
+                    imageData.data[i * 4 + 2] = color[2];
+                    imageData.data[i * 4 + 3] = 180; // Semi-transparent
+                }
+            }
+            
+            ctx.putImageData(imageData, 0, 0);
+            
+            const imageOverlay = L.imageOverlay(canvas.toDataURL(), layer.bounds, {
+                opacity: 0.6,
+                interactive: true
+            });
+            
+            imageOverlay.addTo(map);
+            layer.overlay = imageOverlay;
+        }
+        
+        function getColorForValue(normalized) {
+            // Green (low) to Red (high) gradient
+            if (normalized < 0.25) {
+                const t = normalized / 0.25;
+                return [0, Math.round(100 + 155 * t), 0];
+            } else if (normalized < 0.5) {
+                const t = (normalized - 0.25) / 0.25;
+                return [Math.round(155 * t), 255, 0];
+            } else if (normalized < 0.75) {
+                const t = (normalized - 0.5) / 0.25;
+                return [255, Math.round(255 * (1 - t)), 0];
+            } else {
+                const t = (normalized - 0.75) / 0.25;
+                return [255, 0, 0];
+            }
+        }
+        
+        function updateLayersList() {
+            const layersList = document.getElementById('layersList');
+            const weightsList = document.getElementById('weightsList');
+            
+            if (layerData.length === 0) {
+                layersList.innerHTML = '<p style="color: var(--text-secondary);">No layers uploaded yet.</p>';
+                document.getElementById('weightsSection').classList.add('hidden');
+                document.getElementById('calculateSection').classList.add('hidden');
+                return;
+            }
+            
+            // Update layers list
+            layersList.innerHTML = '';
+            weightsList.innerHTML = '';
+            
+            layerData.forEach((layer, idx) => {
+                // Layer card
+                const card = document.createElement('div');
+                card.className = 'layer-card';
+                card.innerHTML = `
+                    <div class="layer-header">
+                        <span class="layer-name">${layer.name}</span>
+                        <span class="remove-btn" data-idx="${idx}" title="Remove layer">✕</span>
+                    </div>
+                    <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+                        ${layer.width} × ${layer.height} pixels
+                    </div>
+                    <div class="layer-controls">
+                        <label style="font-size: 0.85rem;">
+                            <input type="checkbox" ${layer.visible ? 'checked' : ''} 
+                                   onchange="toggleLayer(${idx}, this.checked)">
+                            Visible
+                        </label>
+                        <select onchange="changeLayerType(${idx}, this.value)" 
+                                style="font-size: 0.85rem; padding: 0.25rem;">
+                            <option value="benefit" ${layer.type === 'benefit' ? 'selected' : ''}>
+                                Benefit (↑ better)
+                            </option>
+                            <option value="cost" ${layer.type === 'cost' ? 'selected' : ''}>
+                                Cost (↓ better)
+                            </option>
+                        </select>
+                    </div>
+                `;
+                layersList.appendChild(card);
+                
+                // Weight input
+                const weightDiv = document.createElement('div');
+                weightDiv.className = 'form-group';
+                weightDiv.innerHTML = `
+                    <label>${layer.name}</label>
+                    <input type="number" class="weight-input" data-idx="${idx}" 
+                           value="${layer.weight}" min="0" max="1" step="0.01"
+                           oninput="updateWeight(${idx}, this.value)">
+                    <span class="layer-badge badge-${layer.type}">${layer.type.toUpperCase()}</span>
+                `;
+                weightsList.appendChild(weightDiv);
+            });
+            
+            // Add remove listeners
+            document.querySelectorAll('.remove-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const idx = parseInt(e.target.dataset.idx);
+                    removeLayer(idx);
+                });
+            });
+            
+            document.getElementById('weightsSection').classList.remove('hidden');
+            document.getElementById('calculateSection').classList.remove('hidden');
+            updateWeightSum();
+        }
+        
+        function toggleLayer(idx, visible) {
+            layerData[idx].visible = visible;
+            if (visible) {
+                layerData[idx].overlay.addTo(map);
+            } else {
+                map.removeLayer(layerData[idx].overlay);
+            }
+        }
+        
+        function changeLayerType(idx, type) {
+            layerData[idx].type = type;
+            updateLayersList();
+        }
+        
+        function updateWeight(idx, value) {
+            layerData[idx].weight = parseFloat(value) || 0;
+            updateWeightSum();
+        }
+        
+        function updateWeightSum() {
+            const sum = layerData.reduce((acc, layer) => acc + layer.weight, 0);
+            document.getElementById('weightSum').textContent = sum.toFixed(2);
+            
+            const isValid = Math.abs(sum - 1.0) < 0.01;
+            document.getElementById('calculateBtn').disabled = !isValid || layerData.length < 2;
+            
+            if (!isValid && layerData.length >= 2) {
+                document.getElementById('calculateBtn').textContent = `⚠️ Weights sum to ${sum.toFixed(2)} (need 1.0)`;
+            } else {
+                document.getElementById('calculateBtn').textContent = 'Calculate Suitability Map';
+            }
+        }
+        
+        function removeLayer(idx) {
+            if (layerData[idx].overlay) {
+                map.removeLayer(layerData[idx].overlay);
+            }
+            layerData.splice(idx, 1);
+            updateLayersList();
+        }
+        
+        async function calculateSuitability() {
+            if (layerData.length < 2) {
+                alert('Please upload at least 2 raster layers');
+                return;
+            }
+            
+            document.getElementById('progressDisplay').classList.remove('hidden');
+            document.getElementById('calculateBtn').disabled = true;
+            
+            // Find common dimensions and bounds
+            const width = layerData[0].width;
+            const height = layerData[0].height;
+            
+            // Initialize suitability array
+            const suitability = new Float32Array(width * height);
+            
+            // Normalize each layer and apply weights
+            for (let layerIdx = 0; layerIdx < layerData.length; layerIdx++) {
+                const layer = layerData[layerIdx];
+                const progress = ((layerIdx + 1) / layerData.length * 100).toFixed(0);
+                document.getElementById('progressValue').textContent = `${progress}%`;
+                
+                // Get non-NaN values for normalization
+                const values = Array.from(layer.data).filter(v => !isNaN(v));
+                const min = Math.min(...values);
+                const max = Math.max(...values);
+                
+                // Normalize and add to suitability
+                for (let i = 0; i < layer.data.length; i++) {
+                    const value = layer.data[i];
+                    if (!isNaN(value)) {
+                        let normalized = (value - min) / (max - min);
+                        
+                        // Invert for cost criteria
+                        if (layer.type === 'cost') {
+                            normalized = 1 - normalized;
+                        }
+                        
+                        suitability[i] += normalized * layer.weight;
+                    }
+                }
+                
+                await new Promise(resolve => setTimeout(resolve, 100));
+            }
+            
+            // Create visualization
+            visualizeSuitability(suitability, width, height, layerData[0].bounds);
+            
+            document.getElementById('progressDisplay').classList.add('hidden');
+            document.getElementById('calculateBtn').disabled = false;
+            document.getElementById('resultsSection').classList.remove('hidden');
+            document.getElementById('pixelsAnalyzed').textContent = suitability.filter(v => v > 0).length.toLocaleString();
+            
+            // Show reclassification section
+            document.getElementById('reclassSection').classList.remove('hidden');
+            
+            updateLegend();
+            
+            // Store for export
+            window.suitabilityData = {
+                data: suitability,
+                width: width,
+                height: height,
+                bounds: layerData[0].bounds,
+                bbox: layerData[0].bbox
+            };
+        }
+        
+        function visualizeSuitability(data, width, height, bounds) {
+            // Remove old suitability layer
+            if (suitabilityLayer) {
+                map.removeLayer(suitabilityLayer);
+            }
+            
+            // Create canvas
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            const imageData = ctx.createImageData(width, height);
+            
+            // Find min/max for normalization
+            const values = Array.from(data).filter(v => v > 0);
+            const min = Math.min(...values);
+            const max = Math.max(...values);
+            
+            // Colorize
+            for (let i = 0; i < data.length; i++) {
+                if (data[i] > 0) {
+                    const normalized = (data[i] - min) / (max - min);
+                    const color = getSuitabilityColor(normalized);
+                    imageData.data[i * 4] = color[0];
+                    imageData.data[i * 4 + 1] = color[1];
+                    imageData.data[i * 4 + 2] = color[2];
+                    imageData.data[i * 4 + 3] = 200;
+                } else {
+                    imageData.data[i * 4 + 3] = 0;
+                }
+            }
+            
+            ctx.putImageData(imageData, 0, 0);
+            
+            suitabilityLayer = L.imageOverlay(canvas.toDataURL(), bounds, {
+                opacity: 0.7,
+                interactive: true
+            });
+            
+            suitabilityLayer.addTo(map);
+            suitabilityLayer.bringToFront();
+        }
+        
+        function getSuitabilityColor(normalized) {
+            // Red-Yellow-Green gradient
+            if (normalized >= 0.8) return [27, 94, 32];      // Dark green
+            if (normalized >= 0.6) return [76, 175, 80];     // Green
+            if (normalized >= 0.4) return [139, 195, 74];    // Light green
+            if (normalized >= 0.2) return [253, 216, 53];    // Yellow
+            return [244, 67, 54];                             // Red
+        }
+        
+        function updateOpacity() {
+            const value = document.getElementById('opacitySlider').value;
+            document.getElementById('opacityValue').textContent = value + '%';
+            if (suitabilityLayer) {
+                suitabilityLayer.setOpacity(value / 100);
+            }
+        }
+        
+        function updateLegend() {
+            const legendDiv = document.getElementById('legendDiv');
+            legendDiv.innerHTML = `
+                <strong style="margin-bottom: 0.5rem; display: block;">Suitability Classes</strong>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: rgb(27, 94, 32);"></div>
+                    <span>80-100% - Excellent</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: rgb(76, 175, 80);"></div>
+                    <span>60-80% - Good</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: rgb(139, 195, 74);"></div>
+                    <span>40-60% - Moderate</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: rgb(253, 216, 53);"></div>
+                    <span>20-40% - Low</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: rgb(244, 67, 54);"></div>
+                    <span>0-20% - Poor</span>
+                </div>
+            `;
+        }
+        
+        function exportResults() {
+            if (!window.suitabilityData) {
+                alert('No suitability map to export');
+                return;
+            }
+            
+            const wb = XLSX.utils.book_new();
+            
+            // Metadata
+            const metaData = [
+                ['AHP Spatial Suitability Analysis'],
+                [''],
+                ['Analysis Date', new Date().toLocaleString()],
+                ['Number of Layers', layerData.length],
+                ['Raster Dimensions', `${window.suitabilityData.width} × ${window.suitabilityData.height}`],
+                ['Total Pixels', window.suitabilityData.data.length],
+                ['Valid Pixels', window.suitabilityData.data.filter(v => v > 0).length],
+                [''],
+                ['Criteria Weights'],
+                ['Layer', 'Weight', 'Type']
+            ];
+            
+            layerData.forEach(layer => {
+                metaData.push([layer.name, layer.weight, layer.type]);
+            });
+            
+            const ws1 = XLSX.utils.aoa_to_sheet(metaData);
+            XLSX.utils.book_append_sheet(wb, ws1, 'Metadata');
+            
+            // Statistics
+            const values = Array.from(window.suitabilityData.data).filter(v => v > 0);
+            const statsData = [
+                ['Suitability Statistics'],
+                [''],
+                ['Minimum', Math.min(...values).toFixed(4)],
+                ['Maximum', Math.max(...values).toFixed(4)],
+                ['Mean', (values.reduce((a,b) => a+b, 0) / values.length).toFixed(4)],
+                ['Pixels > 80%', values.filter(v => v > 0.8).length],
+                ['Pixels 60-80%', values.filter(v => v >= 0.6 && v <= 0.8).length],
+                ['Pixels 40-60%', values.filter(v => v >= 0.4 && v < 0.6).length],
+                ['Pixels 20-40%', values.filter(v => v >= 0.2 && v < 0.4).length],
+                ['Pixels < 20%', values.filter(v => v < 0.2).length]
+            ];
+            
+            const ws2 = XLSX.utils.aoa_to_sheet(statsData);
+            XLSX.utils.book_append_sheet(wb, ws2, 'Statistics');
+            
+            XLSX.writeFile(wb, 'ahp_suitability_results.xlsx');
+        }
+        
+        // ============================================
+        // RECLASSIFICATION FUNCTIONS
+        // ============================================
+        
+        let reclassifiedData = null;
+        let classBreaks = null;
+        
+        function handleReclassMethodChange() {
+            const method = document.getElementById('reclassMethod').value;
+            const customDiv = document.getElementById('customBreaksDiv');
+            
+            if (method === 'custom') {
+                customDiv.classList.remove('hidden');
+            } else {
+                customDiv.classList.add('hidden');
+            }
+        }
+        
+        function applyReclassification() {
+            if (!window.suitabilityData) {
+                alert('Calculate suitability first');
+                return;
+            }
+            
+            const method = document.getElementById('reclassMethod').value;
+            const numClasses = parseInt(document.getElementById('numClasses').value);
+            const classNamesInput = document.getElementById('classNames').value;
+            
+            // Get valid values (non-zero)
+            const values = Array.from(window.suitabilityData.data).filter(v => v > 0);
+            
+            if (values.length === 0) {
+                alert('No valid data to reclassify');
+                return;
+            }
+            
+            // Calculate breaks based on method
+            if (method === 'equal') {
+                classBreaks = calculateEqualInterval(values, numClasses);
+            } else if (method === 'quantile') {
+                classBreaks = calculateQuantile(values, numClasses);
+            } else if (method === 'natural') {
+                classBreaks = calculateNaturalBreaks(values, numClasses);
+            } else if (method === 'custom') {
+                const customInput = document.getElementById('customBreaks').value;
+                if (!customInput) {
+                    alert('Please enter custom break values');
+                    return;
+                }
+                classBreaks = customInput.split(',').map(v => parseFloat(v.trim())).sort((a, b) => a - b);
+                if (classBreaks.some(v => isNaN(v) || v < 0 || v > 1)) {
+                    alert('Custom breaks must be numbers between 0 and 1');
+                    return;
+                }
+            }
+            
+            // Parse class names
+            let classNames = [];
+            if (classNamesInput) {
+                classNames = classNamesInput.split(',').map(n => n.trim());
+            } else {
+                // Generate default names
+                const labels = ['Very Low', 'Low', 'Moderate', 'High', 'Very High', 'Excellent', 'Superior'];
+                classNames = labels.slice(0, numClasses);
+            }
+            
+            // Reclassify data
+            reclassifiedData = new Int8Array(window.suitabilityData.data.length);
+            const classStats = Array(numClasses).fill(0);
+            
+            for (let i = 0; i < window.suitabilityData.data.length; i++) {
+                const value = window.suitabilityData.data[i];
+                
+                if (value <= 0) {
+                    reclassifiedData[i] = 0; // No data
+                } else {
+                    // Find which class this value belongs to
+                    let classNum = 1;
+                    for (let j = 0; j < classBreaks.length; j++) {
+                        if (value > classBreaks[j]) {
+                            classNum = j + 2;
+                        }
+                    }
+                    reclassifiedData[i] = classNum;
+                    classStats[classNum - 1]++;
+                }
+            }
+            
+            // Visualize reclassified data
+            visualizeReclassified(reclassifiedData, numClasses, classNames, classBreaks);
+            
+            // Update statistics
+            displayClassStats(classStats, classNames, classBreaks);
+            
+            // Show export button
+            document.getElementById('exportReclassBtn').style.display = 'block';
+            
+            // Store for export
+            window.reclassData = {
+                data: reclassifiedData,
+                numClasses: numClasses,
+                classNames: classNames,
+                breaks: classBreaks,
+                stats: classStats
+            };
+        }
+        
+        function calculateEqualInterval(values, numClasses) {
+            const min = Math.min(...values);
+            const max = Math.max(...values);
+            const interval = (max - min) / numClasses;
+            
+            const breaks = [];
+            for (let i = 1; i < numClasses; i++) {
+                breaks.push(min + interval * i);
+            }
+            return breaks;
+        }
+        
+        function calculateQuantile(values, numClasses) {
+            const sorted = [...values].sort((a, b) => a - b);
+            const breaks = [];
+            
+            for (let i = 1; i < numClasses; i++) {
+                const index = Math.floor(sorted.length * i / numClasses);
+                breaks.push(sorted[index]);
+            }
+            return breaks;
+        }
+        
+        function calculateNaturalBreaks(values, numClasses) {
+            // Simplified Jenks natural breaks algorithm
+            const sorted = [...values].sort((a, b) => a - b);
+            
+            if (sorted.length <= numClasses) {
+                return sorted.slice(0, -1);
+            }
+            
+            // Initialize matrices
+            const n = sorted.length;
+            const mat1 = Array(n + 1).fill(0).map(() => Array(numClasses + 1).fill(0));
+            const mat2 = Array(n + 1).fill(0).map(() => Array(numClasses + 1).fill(0));
+            
+            for (let i = 1; i <= numClasses; i++) {
+                mat1[1][i] = 1;
+                mat2[1][i] = 0;
+                for (let j = 2; j <= n; j++) {
+                    mat2[j][i] = Infinity;
+                }
+            }
+            
+            for (let l = 2; l <= n; l++) {
+                let s1 = 0, s2 = 0, w = 0;
+                
+                for (let m = 1; m <= l; m++) {
+                    const i3 = l - m + 1;
+                    const val = sorted[i3 - 1];
+                    
+                    s2 += val * val;
+                    s1 += val;
+                    w++;
+                    
+                    const v = s2 - (s1 * s1) / w;
+                    const i4 = i3 - 1;
+                    
+                    if (i4 !== 0) {
+                        for (let j = 2; j <= numClasses; j++) {
+                            if (mat2[l][j] >= (v + mat2[i4][j - 1])) {
+                                mat1[l][j] = i3;
+                                mat2[l][j] = v + mat2[i4][j - 1];
+                            }
+                        }
+                    }
+                }
+                
+                mat1[l][1] = 1;
+                mat2[l][1] = mat2[l - 1][1] + (sorted[l - 1] - sorted[0]) * (sorted[l - 1] - sorted[0]);
+            }
+            
+            const breaks = [];
+            let k = n;
+            
+            for (let j = numClasses; j >= 2; j--) {
+                const id = mat1[k][j] - 1;
+                breaks.unshift(sorted[id]);
+                k = mat1[k][j] - 1;
+            }
+            
+            return breaks;
+        }
+        
+        function visualizeReclassified(data, numClasses, classNames, breaks) {
+            // Remove old suitability layer
+            if (suitabilityLayer) {
+                map.removeLayer(suitabilityLayer);
+            }
+            
+            const width = window.suitabilityData.width;
+            const height = window.suitabilityData.height;
+            const bounds = window.suitabilityData.bounds;
+            
+            // Create canvas
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext('2d');
+            const imageData = ctx.createImageData(width, height);
+            
+            // Define colors for each class
+            const classColors = [
+                [244, 67, 54],      // Red
+                [255, 152, 0],      // Orange
+                [255, 235, 59],     // Yellow
+                [139, 195, 74],     // Light Green
+                [76, 175, 80],      // Green
+                [27, 94, 32],       // Dark Green
+                [13, 71, 161]       // Blue
+            ];
+            
+            // Colorize
+            for (let i = 0; i < data.length; i++) {
+                const classNum = data[i];
+                
+                if (classNum > 0) {
+                    const color = classColors[classNum - 1] || classColors[classColors.length - 1];
+                    imageData.data[i * 4] = color[0];
+                    imageData.data[i * 4 + 1] = color[1];
+                    imageData.data[i * 4 + 2] = color[2];
+                    imageData.data[i * 4 + 3] = 200;
+                } else {
+                    imageData.data[i * 4 + 3] = 0;
+                }
+            }
+            
+            ctx.putImageData(imageData, 0, 0);
+            
+            suitabilityLayer = L.imageOverlay(canvas.toDataURL(), bounds, {
+                opacity: 0.7,
+                interactive: true
+            });
+            
+            suitabilityLayer.addTo(map);
+            suitabilityLayer.bringToFront();
+            
+            // Update legend
+            updateReclassLegend(numClasses, classNames, breaks, classColors);
+        }
+        
+        function updateReclassLegend(numClasses, classNames, breaks, classColors) {
+            const legendDiv = document.getElementById('legendDiv');
+            let html = '<strong style="margin-bottom: 0.5rem; display: block;">Reclassified Suitability</strong>';
+            
+            for (let i = 0; i < numClasses; i++) {
+                const color = classColors[i] || classColors[classColors.length - 1];
+                const colorStr = `rgb(${color[0]}, ${color[1]}, ${color[2]})`;
+                
+                let range = '';
+                if (i === 0) {
+                    range = `0.00 - ${breaks[0].toFixed(2)}`;
+                } else if (i === numClasses - 1) {
+                    range = `${breaks[i - 1].toFixed(2)} - 1.00`;
+                } else {
+                    range = `${breaks[i - 1].toFixed(2)} - ${breaks[i].toFixed(2)}`;
+                }
+                
+                html += `
+                    <div class="legend-item">
+                        <div class="legend-color" style="background: ${colorStr};"></div>
+                        <span><strong>Class ${i + 1}:</strong> ${classNames[i] || 'Class ' + (i + 1)} (${range})</span>
+                    </div>
+                `;
+            }
+            
+            legendDiv.innerHTML = html;
+        }
+        
+        function displayClassStats(stats, classNames, breaks) {
+            const total = stats.reduce((a, b) => a + b, 0);
+            const statsDiv = document.getElementById('classStatsTable');
+            
+            let html = '<table style="width: 100%; font-size: 0.9rem; border-collapse: collapse;">';
+            html += '<tr><th style="text-align: left; padding: 0.5rem; border-bottom: 1px solid #ddd;">Class</th>';
+            html += '<th style="text-align: right; padding: 0.5rem; border-bottom: 1px solid #ddd;">Pixels</th>';
+            html += '<th style="text-align: right; padding: 0.5rem; border-bottom: 1px solid #ddd;">%</th></tr>';
+            
+            stats.forEach((count, i) => {
+                const percent = ((count / total) * 100).toFixed(1);
+                let range = '';
+                if (i === 0) {
+                    range = `≤ ${breaks[0].toFixed(2)}`;
+                } else if (i === stats.length - 1) {
+                    range = `> ${breaks[i - 1].toFixed(2)}`;
+                } else {
+                    range = `${breaks[i - 1].toFixed(2)} - ${breaks[i].toFixed(2)}`;
+                }
+                
+                html += `<tr>
+                    <td style="padding: 0.5rem; border-bottom: 1px solid #eee;">${classNames[i]} (${range})</td>
+                    <td style="text-align: right; padding: 0.5rem; border-bottom: 1px solid #eee;">${count.toLocaleString()}</td>
+                    <td style="text-align: right; padding: 0.5rem; border-bottom: 1px solid #eee;">${percent}%</td>
+                </tr>`;
+            });
+            
+            html += '</table>';
+            statsDiv.innerHTML = html;
+            document.getElementById('reclassStats').style.display = 'block';
+        }
+        
+        function exportReclassified() {
+            if (!window.reclassData) {
+                alert('No reclassified data to export');
+                return;
+            }
+            
+            const wb = XLSX.utils.book_new();
+            
+            // Metadata
+            const metaData = [
+                ['Reclassified Suitability Map'],
+                [''],
+                ['Classification Method', document.getElementById('reclassMethod').value],
+                ['Number of Classes', window.reclassData.numClasses],
+                ['Analysis Date', new Date().toLocaleString()],
+                [''],
+                ['Class Definitions'],
+                ['Class', 'Name', 'Range', 'Pixels', 'Percentage']
+            ];
+            
+            const total = window.reclassData.stats.reduce((a, b) => a + b, 0);
+            window.reclassData.classNames.forEach((name, i) => {
+                let range = '';
+                if (i === 0) {
+                    range = `0.00 - ${window.reclassData.breaks[0].toFixed(4)}`;
+                } else if (i === window.reclassData.numClasses - 1) {
+                    range = `${window.reclassData.breaks[i - 1].toFixed(4)} - 1.00`;
+                } else {
+                    range = `${window.reclassData.breaks[i - 1].toFixed(4)} - ${window.reclassData.breaks[i].toFixed(4)}`;
+                }
+                
+                const percent = ((window.reclassData.stats[i] / total) * 100).toFixed(2);
+                metaData.push([i + 1, name, range, window.reclassData.stats[i], percent + '%']);
+            });
+            
+            const ws1 = XLSX.utils.aoa_to_sheet(metaData);
+            XLSX.utils.book_append_sheet(wb, ws1, 'Reclassification');
+            
+            // Class breaks
+            const breaksData = [
+                ['Class Breaks'],
+                ['Break Point', 'Value']
+            ];
+            
+            window.reclassData.breaks.forEach((breakVal, i) => {
+                breaksData.push([`Break ${i + 1}`, breakVal.toFixed(6)]);
+            });
+            
+            const ws2 = XLSX.utils.aoa_to_sheet(breaksData);
+            XLSX.utils.book_append_sheet(wb, ws2, 'Breaks');
+            
+            XLSX.writeFile(wb, 'ahp_reclassified_map.xlsx');
+        }
+    </script>
+</body>
+</html>

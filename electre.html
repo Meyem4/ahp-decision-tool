@@ -1,0 +1,1018 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ELECTRE I - Outranking Method</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        :root {
+            --primary: #1a3a52;
+            --secondary: #2d5f7f;
+            --accent: #0d7377;
+            --success: #2d6a4f;
+            --error: #c1121f;
+            --warning: #f57c00;
+            --bg-main: #fafafa;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border: #e0e0e0;
+            --shadow: rgba(0, 0, 0, 0.08);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: linear-gradient(135deg, #e0f7f7 0%, #c8e8e8 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--accent) 0%, #0a5256 100%);
+            color: white;
+            padding: 2.5rem 0;
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+        
+        header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-top: 0.5rem;
+        }
+        
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 12px var(--shadow);
+            border: 1px solid var(--border);
+        }
+        
+        .card h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 3px solid var(--accent);
+            display: inline-block;
+        }
+        
+        .info-box {
+            background: #e0f7f7;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+            margin-bottom: 1.5rem;
+        }
+        
+        .info-box strong {
+            color: var(--accent);
+        }
+        
+        .info-box ul {
+            margin: 0.75rem 0 0 1.5rem;
+            line-height: 1.8;
+        }
+        
+        .file-upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            background: var(--bg-main);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .file-upload-area:hover {
+            border-color: var(--accent);
+            background: #e8f9f9;
+        }
+        
+        .btn {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.1rem;
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #0a5256;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        input[type="file"] { display: none; }
+        
+        .file-item {
+            background: white;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.875rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: 'Crimson Pro', serif;
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+        
+        th, td {
+            padding: 0.875rem;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        
+        th {
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:nth-child(even) {
+            background: var(--bg-main);
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, var(--accent) 0%, #0a5256 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+        }
+        
+        .metric-card h3 {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-card .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .status-message {
+            padding: 1rem 1.5rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            font-weight: 600;
+        }
+        
+        .status-message.success {
+            background: #d4edda;
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+        
+        .status-message.info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid var(--border);
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            margin-top: 2rem;
+        }
+        
+        .outrank-cell {
+            font-weight: bold;
+            color: var(--success);
+        }
+        
+        .dominated-cell {
+            color: var(--error);
+        }
+        
+        .kernel-badge {
+            display: inline-block;
+            background: var(--success);
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+            .card {
+                padding: 1.5rem;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>🔷 ELECTRE I</h1>
+            <p>Elimination Et Choix Traduisant la Realité - Outranking Method</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>About ELECTRE I</h2>
+            <div class="info-box">
+                <strong>📌 ELECTRE I Method:</strong>
+                <ul>
+                    <li><strong>Outranking approach</strong> - alternatives outrank each other</li>
+                    <li>Uses <strong>concordance</strong> (agreement) and <strong>discordance</strong> (disagreement) indices</li>
+                    <li>Determines non-dominated alternatives (kernel)</li>
+                    <li>Best for: Selecting from discrete alternatives</li>
+                    <li>Input: Decision matrix (alternatives × criteria) + criteria weights</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>1. Upload Decision Matrix</h2>
+            <div class="info-box">
+                <strong>📋 File Format:</strong>
+                <ul style="margin: 0.5rem 0 0 1.5rem; font-size: 0.95rem;">
+                    <li>Rows = Alternatives (options to compare)</li>
+                    <li>Columns = Criteria</li>
+                    <li>Values = Performance scores</li>
+                    <li>Example: 4 alternatives × 5 criteria matrix</li>
+                </ul>
+            </div>
+            <div class="file-upload-area" id="dropZone">
+                <p style="font-size: 1.2rem; margin-bottom: 1rem;">📁 Drop Excel file here</p>
+                <input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
+                <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                    Select File
+                </button>
+            </div>
+            <div id="fileDisplay"></div>
+        </div>
+
+        <div class="card hidden" id="criteriaSection">
+            <h2>2. Configure Criteria</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">Set weights and optimization direction for each criterion</p>
+            <div id="criteriaConfig"></div>
+        </div>
+
+        <div class="card hidden" id="thresholdsSection">
+            <h2>3. Set Thresholds</h2>
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="concordanceThreshold">Concordance Threshold (c̄)</label>
+                    <input type="number" id="concordanceThreshold" min="0" max="1" step="0.01" value="0.75">
+                    <small style="color: var(--text-secondary);">Typically 0.65 - 0.85 (how much agreement needed)</small>
+                </div>
+                <div class="form-group">
+                    <label for="discordanceThreshold">Discordance Threshold (d̄)</label>
+                    <input type="number" id="discordanceThreshold" min="0" max="1" step="0.01" value="0.25">
+                    <small style="color: var(--text-secondary);">Typically 0.15 - 0.35 (max disagreement allowed)</small>
+                </div>
+            </div>
+        </div>
+
+        <div class="card hidden" id="calculateSection">
+            <button class="btn btn-primary" id="calculateBtn" style="width: 100%; justify-content: center; font-size: 1.2rem; padding: 1.25rem;">
+                🚀 Run ELECTRE I Analysis
+            </button>
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 1rem;">Calculating outranking relations...</p>
+            </div>
+        </div>
+
+        <div class="card hidden" id="resultsSection">
+            <h2>Results</h2>
+            
+            <div class="results-grid">
+                <div class="metric-card">
+                    <h3>Kernel Size</h3>
+                    <div class="value" id="kernelSize">-</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Total Alternatives</h3>
+                    <div class="value" id="totalAlternatives">-</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Dominated</h3>
+                    <div class="value" id="dominatedCount">-</div>
+                </div>
+            </div>
+            
+            <div class="status-message success" id="resultsStatus"></div>
+            
+            <h3 style="margin-top: 2rem; margin-bottom: 1rem;">Kernel (Non-Dominated Alternatives)</h3>
+            <div id="kernelList" style="background: #d4edda; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem;"></div>
+            
+            <h3 style="margin-top: 2rem; margin-bottom: 1rem;">Normalized Decision Matrix</h3>
+            <div style="overflow-x: auto;">
+                <table id="normalizedMatrix"></table>
+            </div>
+            
+            <h3 style="margin-top: 2rem; margin-bottom: 1rem;">Weighted Normalized Matrix</h3>
+            <div style="overflow-x: auto;">
+                <table id="weightedMatrix"></table>
+            </div>
+            
+            <h3 style="margin-top: 2rem; margin-bottom: 1rem;">Concordance Matrix</h3>
+            <div style="overflow-x: auto;">
+                <table id="concordanceMatrix"></table>
+            </div>
+            
+            <h3 style="margin-top: 2rem; margin-bottom: 1rem;">Discordance Matrix</h3>
+            <div style="overflow-x: auto;">
+                <table id="discordanceMatrix"></table>
+            </div>
+            
+            <h3 style="margin-top: 2rem; margin-bottom: 1rem;">Outranking Matrix</h3>
+            <div class="info-box">
+                <strong>Legend:</strong>
+                <span style="color: var(--success); font-weight: bold; margin-left: 1rem;">Green ✓</span> = Outranks |
+                <span style="color: var(--error); font-weight: bold; margin-left: 1rem;">Red ✗</span> = Does not outrank
+            </div>
+            <div style="overflow-x: auto;">
+                <table id="outrankingMatrix"></table>
+            </div>
+            
+            <h3 style="margin-top: 2rem; margin-bottom: 1rem;">Alternative Rankings</h3>
+            <div style="overflow-x: auto;">
+                <table id="rankingsTable"></table>
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="barChart"></canvas>
+            </div>
+            
+            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <button class="btn btn-secondary" id="exportBtn" title="Download results as Excel file">
+                    📥 Export Results (Excel)
+                </button>
+                <button class="btn btn-secondary" id="exportChartBtn" title="Download chart as PNG">
+                    📊 Export Chart
+                </button>
+                <button class="btn btn-primary" id="startOverBtn" title="Start new analysis">
+                    🔄 Start Over
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let uploadedFile = null;
+        let decisionMatrix = [];
+        let alternativeNames = [];
+        let criteriaNames = [];
+        let criteriaWeights = [];
+        let criteriaTypes = []; // 'max' or 'min'
+        let chartInstance = null;
+        
+        // File upload
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) handleFile(e.target.files[0]);
+        });
+        
+        function handleFile(file) {
+            uploadedFile = file;
+            document.getElementById('fileDisplay').innerHTML = `
+                <div class="file-item">
+                    <span>${file.name}</span>
+                    <span style="color: var(--error); cursor: pointer;" onclick="removeFile()">✕</span>
+                </div>
+            `;
+            readFile();
+        }
+        
+        function removeFile() {
+            uploadedFile = null;
+            document.getElementById('fileDisplay').innerHTML = '';
+            document.getElementById('criteriaSection').classList.add('hidden');
+            document.getElementById('thresholdsSection').classList.add('hidden');
+            document.getElementById('calculateSection').classList.add('hidden');
+        }
+        
+        function readFile() {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, {type: 'array'});
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet, {header: 1, defval: ''});
+                    processData(jsonData);
+                } catch (error) {
+                    alert('Error reading file: ' + error.message);
+                }
+            };
+            reader.readAsArrayBuffer(uploadedFile);
+        }
+        
+        function processData(data) {
+            // Assume first row has criteria names, first column has alternative names
+            criteriaNames = data[0].slice(1).filter(c => c !== '').map(c => String(c).trim());
+            alternativeNames = [];
+            decisionMatrix = [];
+            
+            for (let i = 1; i < data.length; i++) {
+                if (data[i].length === 0 || data[i].every(cell => cell === '')) continue;
+                
+                alternativeNames.push(String(data[i][0]).trim() || `Alternative ${i}`);
+                const row = data[i].slice(1, 1 + criteriaNames.length).map(cell => {
+                    const num = Number(cell);
+                    return isNaN(num) ? 0 : num;
+                });
+                decisionMatrix.push(row);
+            }
+            
+            // Initialize weights (equal) and types (maximize)
+            criteriaWeights = new Array(criteriaNames.length).fill(1 / criteriaNames.length);
+            criteriaTypes = new Array(criteriaNames.length).fill('max');
+            
+            showCriteriaConfig();
+        }
+        
+        function showCriteriaConfig() {
+            const configDiv = document.getElementById('criteriaConfig');
+            configDiv.innerHTML = '';
+            
+            criteriaNames.forEach((name, idx) => {
+                const criterionDiv = document.createElement('div');
+                criterionDiv.style.cssText = 'display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem; align-items: end; margin-bottom: 1rem; padding: 1rem; background: #f8f9fa; border-radius: 6px;';
+                
+                criterionDiv.innerHTML = `
+                    <div class="form-group" style="margin: 0;">
+                        <label>${name}</label>
+                        <input type="text" value="${name}" readonly style="background: #e9ecef;">
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                        <label>Weight</label>
+                        <input type="number" class="weight-input" data-index="${idx}" 
+                               value="${criteriaWeights[idx].toFixed(2)}" min="0" max="1" step="0.01">
+                    </div>
+                    <div class="form-group" style="margin: 0;">
+                        <label>Type</label>
+                        <select class="type-input" data-index="${idx}">
+                            <option value="max" selected>Maximize</option>
+                            <option value="min">Minimize</option>
+                        </select>
+                    </div>
+                `;
+                
+                configDiv.appendChild(criterionDiv);
+            });
+            
+            // Add event listeners
+            document.querySelectorAll('.weight-input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const idx = parseInt(e.target.dataset.index);
+                    criteriaWeights[idx] = parseFloat(e.target.value) || 0;
+                });
+            });
+            
+            document.querySelectorAll('.type-input').forEach(select => {
+                select.addEventListener('change', (e) => {
+                    const idx = parseInt(e.target.dataset.index);
+                    criteriaTypes[idx] = e.target.value;
+                });
+            });
+            
+            document.getElementById('criteriaSection').classList.remove('hidden');
+            document.getElementById('thresholdsSection').classList.remove('hidden');
+            document.getElementById('calculateSection').classList.remove('hidden');
+        }
+        
+        // ELECTRE I Algorithm
+        document.getElementById('calculateBtn').addEventListener('click', runELECTRE);
+        
+        function runELECTRE() {
+            if (decisionMatrix.length === 0) {
+                alert('Please upload a decision matrix first');
+                return;
+            }
+            
+            // Normalize weights
+            const sumWeights = criteriaWeights.reduce((a, b) => a + b, 0);
+            const normalizedWeights = criteriaWeights.map(w => w / sumWeights);
+            
+            document.getElementById('loading').classList.add('active');
+            
+            setTimeout(() => {
+                try {
+                    const m = decisionMatrix.length; // alternatives
+                    const n = criteriaNames.length; // criteria
+                    
+                    // Step 1: Normalize decision matrix
+                    const normalizedMatrix = normalizeMatrix(decisionMatrix, criteriaTypes);
+                    
+                    // Step 2: Weight normalized matrix
+                    const weightedMatrix = [];
+                    for (let i = 0; i < m; i++) {
+                        weightedMatrix[i] = [];
+                        for (let j = 0; j < n; j++) {
+                            weightedMatrix[i][j] = normalizedMatrix[i][j] * normalizedWeights[j];
+                        }
+                    }
+                    
+                    // Step 3: Calculate concordance matrix
+                    const concordanceMatrix = calculateConcordance(weightedMatrix, normalizedWeights, criteriaTypes);
+                    
+                    // Step 4: Calculate discordance matrix
+                    const discordanceMatrix = calculateDiscordance(normalizedMatrix, criteriaTypes);
+                    
+                    // Step 5: Determine outranking matrix
+                    const concordanceThreshold = parseFloat(document.getElementById('concordanceThreshold').value);
+                    const discordanceThreshold = parseFloat(document.getElementById('discordanceThreshold').value);
+                    const outrankingMatrix = calculateOutranking(concordanceMatrix, discordanceMatrix, 
+                                                                concordanceThreshold, discordanceThreshold, m);
+                    
+                    // Step 6: Find kernel (non-dominated alternatives)
+                    const kernel = findKernel(outrankingMatrix, m);
+                    
+                    // Display results
+                    displayResults(normalizedMatrix, weightedMatrix, concordanceMatrix, 
+                                 discordanceMatrix, outrankingMatrix, kernel, m, n);
+                    
+                    document.getElementById('loading').classList.remove('active');
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Error during calculation: ' + error.message);
+                    document.getElementById('loading').classList.remove('active');
+                }
+            }, 300);
+        }
+        
+        function normalizeMatrix(matrix, types) {
+            const m = matrix.length;
+            const n = matrix[0].length;
+            const normalized = [];
+            
+            for (let j = 0; j < n; j++) {
+                const column = matrix.map(row => row[j]);
+                const sum = Math.sqrt(column.reduce((acc, val) => acc + val * val, 0));
+                
+                for (let i = 0; i < m; i++) {
+                    if (!normalized[i]) normalized[i] = [];
+                    normalized[i][j] = sum !== 0 ? matrix[i][j] / sum : 0;
+                }
+            }
+            
+            return normalized;
+        }
+        
+        function calculateConcordance(weightedMatrix, weights, types) {
+            const m = weightedMatrix.length;
+            const n = weightedMatrix[0].length;
+            const concordance = [];
+            
+            for (let i = 0; i < m; i++) {
+                concordance[i] = [];
+                for (let k = 0; k < m; k++) {
+                    if (i === k) {
+                        concordance[i][k] = 0;
+                        continue;
+                    }
+                    
+                    let sum = 0;
+                    for (let j = 0; j < n; j++) {
+                        const isBetter = types[j] === 'max' 
+                            ? weightedMatrix[i][j] >= weightedMatrix[k][j]
+                            : weightedMatrix[i][j] <= weightedMatrix[k][j];
+                        
+                        if (isBetter) {
+                            sum += weights[j];
+                        }
+                    }
+                    concordance[i][k] = sum;
+                }
+            }
+            
+            return concordance;
+        }
+        
+        function calculateDiscordance(normalizedMatrix, types) {
+            const m = normalizedMatrix.length;
+            const n = normalizedMatrix[0].length;
+            const discordance = [];
+            
+            for (let i = 0; i < m; i++) {
+                discordance[i] = [];
+                for (let k = 0; k < m; k++) {
+                    if (i === k) {
+                        discordance[i][k] = 0;
+                        continue;
+                    }
+                    
+                    let maxDiff = 0;
+                    for (let j = 0; j < n; j++) {
+                        const diff = types[j] === 'max'
+                            ? normalizedMatrix[k][j] - normalizedMatrix[i][j]
+                            : normalizedMatrix[i][j] - normalizedMatrix[k][j];
+                        
+                        if (diff > maxDiff) {
+                            maxDiff = diff;
+                        }
+                    }
+                    
+                    // Normalize by max possible difference
+                    const allDiffs = [];
+                    for (let j = 0; j < n; j++) {
+                        for (let a = 0; a < m; a++) {
+                            for (let b = 0; b < m; b++) {
+                                if (a !== b) {
+                                    const d = Math.abs(normalizedMatrix[a][j] - normalizedMatrix[b][j]);
+                                    allDiffs.push(d);
+                                }
+                            }
+                        }
+                    }
+                    const maxPossible = Math.max(...allDiffs);
+                    discordance[i][k] = maxPossible !== 0 ? maxDiff / maxPossible : 0;
+                }
+            }
+            
+            return discordance;
+        }
+        
+        function calculateOutranking(concordance, discordance, cThreshold, dThreshold, m) {
+            const outranking = [];
+            
+            for (let i = 0; i < m; i++) {
+                outranking[i] = [];
+                for (let k = 0; k < m; k++) {
+                    if (i === k) {
+                        outranking[i][k] = 0;
+                    } else {
+                        const outranks = concordance[i][k] >= cThreshold && discordance[i][k] <= dThreshold;
+                        outranking[i][k] = outranks ? 1 : 0;
+                    }
+                }
+            }
+            
+            return outranking;
+        }
+        
+        function findKernel(outrankingMatrix, m) {
+            const kernel = [];
+            
+            for (let i = 0; i < m; i++) {
+                let isDominated = false;
+                
+                for (let k = 0; k < m; k++) {
+                    if (k !== i && outrankingMatrix[k][i] === 1 && outrankingMatrix[i][k] === 0) {
+                        isDominated = true;
+                        break;
+                    }
+                }
+                
+                if (!isDominated) {
+                    kernel.push(i);
+                }
+            }
+            
+            return kernel;
+        }
+        
+        function displayResults(normalized, weighted, concordance, discordance, outranking, kernel, m, n) {
+            const kernelSize = kernel.length;
+            const dominated = m - kernelSize;
+            
+            document.getElementById('kernelSize').textContent = kernelSize;
+            document.getElementById('totalAlternatives').textContent = m;
+            document.getElementById('dominatedCount').textContent = dominated;
+            
+            document.getElementById('resultsStatus').textContent = 
+                `Analysis complete! Kernel contains ${kernelSize} non-dominated alternative(s)`;
+            
+            // Display kernel
+            const kernelDiv = document.getElementById('kernelList');
+            kernelDiv.innerHTML = '<strong>Best Alternative(s):</strong><br>' +
+                kernel.map(idx => `<span style="font-size: 1.2rem; display: block; margin-top: 0.5rem;">
+                    ✓ ${alternativeNames[idx]} <span class="kernel-badge">KERNEL</span>
+                </span>`).join('');
+            
+            // Display matrices
+            displayMatrix('normalizedMatrix', normalized, alternativeNames, criteriaNames);
+            displayMatrix('weightedMatrix', weighted, alternativeNames, criteriaNames);
+            displayMatrix('concordanceMatrix', concordance, alternativeNames, alternativeNames);
+            displayMatrix('discordanceMatrix', discordance, alternativeNames, alternativeNames);
+            displayOutrankingMatrix(outranking, alternativeNames);
+            
+            // Display rankings
+            displayRankings(outranking, kernel, m);
+            
+            // Create chart
+            createChart(outranking, m);
+            
+            document.getElementById('resultsSection').classList.remove('hidden');
+            document.getElementById('resultsSection').scrollIntoView({behavior: 'smooth'});
+        }
+        
+        function displayMatrix(tableId, matrix, rowNames, colNames) {
+            const table = document.getElementById(tableId);
+            table.innerHTML = '';
+            
+            const headerRow = table.insertRow();
+            headerRow.insertCell().textContent = '';
+            colNames.forEach(name => {
+                const th = headerRow.insertCell();
+                th.textContent = name;
+                th.style.fontWeight = 'bold';
+            });
+            
+            matrix.forEach((row, i) => {
+                const tr = table.insertRow();
+                tr.insertCell().innerHTML = `<strong>${rowNames[i]}</strong>`;
+                row.forEach(val => {
+                    tr.insertCell().textContent = val.toFixed(4);
+                });
+            });
+        }
+        
+        function displayOutrankingMatrix(matrix, names) {
+            const table = document.getElementById('outrankingMatrix');
+            table.innerHTML = '';
+            
+            const headerRow = table.insertRow();
+            headerRow.insertCell().textContent = '';
+            names.forEach(name => {
+                const th = headerRow.insertCell();
+                th.textContent = name;
+                th.style.fontWeight = 'bold';
+            });
+            
+            matrix.forEach((row, i) => {
+                const tr = table.insertRow();
+                tr.insertCell().innerHTML = `<strong>${names[i]}</strong>`;
+                row.forEach((val, j) => {
+                    const cell = tr.insertCell();
+                    if (i === j) {
+                        cell.textContent = '-';
+                    } else if (val === 1) {
+                        cell.innerHTML = '<span class="outrank-cell">✓</span>';
+                    } else {
+                        cell.innerHTML = '<span class="dominated-cell">✗</span>';
+                    }
+                });
+            });
+        }
+        
+        function displayRankings(outranking, kernel, m) {
+            const table = document.getElementById('rankingsTable');
+            table.innerHTML = `
+                <tr>
+                    <th>Alternative</th>
+                    <th>Outranks Count</th>
+                    <th>Dominated By</th>
+                    <th>Status</th>
+                </tr>
+            `;
+            
+            const rankings = [];
+            for (let i = 0; i < m; i++) {
+                const outranksCount = outranking[i].reduce((sum, val) => sum + val, 0);
+                const dominatedBy = outranking.map(row => row[i]).reduce((sum, val) => sum + val, 0);
+                const isKernel = kernel.includes(i);
+                
+                rankings.push({
+                    index: i,
+                    name: alternativeNames[i],
+                    outranks: outranksCount,
+                    dominated: dominatedBy,
+                    isKernel: isKernel
+                });
+            }
+            
+            // Sort by outranks (descending), then by dominated (ascending)
+            rankings.sort((a, b) => {
+                if (b.outranks !== a.outranks) return b.outranks - a.outranks;
+                return a.dominated - b.dominated;
+            });
+            
+            rankings.forEach(item => {
+                const row = table.insertRow();
+                row.insertCell().textContent = item.name;
+                row.insertCell().textContent = item.outranks;
+                row.insertCell().textContent = item.dominated;
+                const statusCell = row.insertCell();
+                if (item.isKernel) {
+                    statusCell.innerHTML = '<span class="kernel-badge">KERNEL</span>';
+                } else {
+                    statusCell.textContent = 'Dominated';
+                    statusCell.style.color = 'var(--text-secondary)';
+                }
+            });
+        }
+        
+        function createChart(outranking, m) {
+            const ctx = document.getElementById('barChart').getContext('2d');
+            
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+            
+            const outranksData = outranking.map(row => row.reduce((sum, val) => sum + val, 0));
+            
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: alternativeNames,
+                    datasets: [{
+                        label: 'Number of Alternatives Outranked',
+                        data: outranksData,
+                        backgroundColor: 'rgba(13, 115, 119, 0.8)',
+                        borderColor: 'rgba(13, 115, 119, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: {
+                                stepSize: 1
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: true
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Export functions
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const wb = XLSX.utils.book_new();
+            
+            // Summary
+            const summaryData = [
+                ['ELECTRE I Results'],
+                [''],
+                ['Kernel Size', document.getElementById('kernelSize').textContent],
+                ['Total Alternatives', document.getElementById('totalAlternatives').textContent],
+                ['Dominated', document.getElementById('dominatedCount').textContent],
+                [''],
+                ['Concordance Threshold', document.getElementById('concordanceThreshold').value],
+                ['Discordance Threshold', document.getElementById('discordanceThreshold').value],
+                ['Date', new Date().toLocaleString()]
+            ];
+            
+            const ws1 = XLSX.utils.aoa_to_sheet(summaryData);
+            XLSX.utils.book_append_sheet(wb, ws1, 'Summary');
+            
+            XLSX.writeFile(wb, 'electre_results.xlsx');
+        });
+        
+        document.getElementById('exportChartBtn').addEventListener('click', () => {
+            const canvas = document.getElementById('barChart');
+            canvas.toBlob((blob) => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'electre_chart.png';
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 100);
+            }, 'image/png');
+        });
+        
+        document.getElementById('startOverBtn').addEventListener('click', () => {
+            location.reload();
+        });
+    </script>
+</body>
+</html>

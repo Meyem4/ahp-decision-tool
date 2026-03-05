@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Classic AHP - Manual Interactive Editing</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        :root {
+            --primary: #1a3a52;
+            --secondary: #2d5f7f;
+            --accent: #6a4c93;
+            --success: #2d6a4f;
+            --error: #c1121f;
+            --warning: #f57c00;
+            --bg-main: #fafafa;
+            --bg-card: #ffffff;
+            --text-primary: #1a1a1a;
+            --text-secondary: #666666;
+            --border: #e0e0e0;
+            --shadow: rgba(0, 0, 0, 0.08);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: linear-gradient(135deg, #f3f0ff 0%, #e8e0f5 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--accent) 0%, #533a7b 100%);
+            color: white;
+            padding: 2.5rem 0;
+            margin-bottom: 3rem;
+            box-shadow: 0 4px 20px var(--shadow);
+        }
+        
+        header h1 {
+            font-size: 3rem;
+            font-weight: 700;
+        }
+        
+        header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+            margin-top: 0.5rem;
+        }
+        
+        .card {
+            background: var(--bg-card);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 12px var(--shadow);
+            border: 1px solid var(--border);
+        }
+        
+        .card h2 {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 3px solid var(--accent);
+            display: inline-block;
+        }
+        
+        .info-box {
+            background: #f3f0ff;
+            padding: 1.5rem;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent);
+            margin-bottom: 1.5rem;
+        }
+        
+        .info-box strong {
+            color: var(--accent);
+        }
+        
+        .info-box ul {
+            margin: 0.75rem 0 0 1.5rem;
+            line-height: 1.8;
+        }
+        
+        .file-upload-area {
+            border: 2px dashed var(--border);
+            border-radius: 8px;
+            padding: 2rem;
+            text-align: center;
+            background: var(--bg-main);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        
+        .file-upload-area:hover {
+            border-color: var(--accent);
+            background: #f8f5ff;
+        }
+        
+        .btn {
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.1rem;
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        
+        .btn-primary {
+            background: var(--accent);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: #533a7b;
+            transform: translateY(-2px);
+        }
+        
+        .btn-secondary {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        input[type="file"] { display: none; }
+        
+        .file-item {
+            background: white;
+            padding: 0.75rem 1rem;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            margin-top: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+        
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            font-size: 1.1rem;
+        }
+        
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 0.875rem;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-size: 1rem;
+            font-family: 'Crimson Pro', serif;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+        
+        th, td {
+            padding: 0.875rem;
+            text-align: center;
+            border: 1px solid var(--border);
+        }
+        
+        th {
+            background: var(--accent);
+            color: white;
+            font-weight: 600;
+        }
+        
+        tr:nth-child(even) {
+            background: var(--bg-main);
+        }
+        
+        .matrix-input {
+            width: 80px;
+            padding: 0.5rem;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            transition: border-color 0.3s, background 0.3s;
+        }
+        
+        .matrix-input:focus {
+            outline: none;
+            border-color: var(--accent);
+            background: #f8f5ff;
+        }
+        
+        .matrix-input.diagonal {
+            background: #f0f0f0;
+            color: #999;
+            cursor: not-allowed;
+        }
+        
+        .matrix-input.reciprocal {
+            background: #fff9e6;
+            border-color: #ffd699;
+            cursor: not-allowed;
+        }
+        
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+        
+        .metric-card {
+            background: linear-gradient(135deg, var(--accent) 0%, #533a7b 100%);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 8px;
+        }
+        
+        .metric-card h3 {
+            font-size: 0.95rem;
+            opacity: 0.9;
+            margin-bottom: 0.5rem;
+        }
+        
+        .metric-card .value {
+            font-size: 2.5rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        
+        .status-message {
+            padding: 1rem 1.5rem;
+            border-radius: 6px;
+            margin-top: 1rem;
+            font-weight: 600;
+        }
+        
+        .status-message.success {
+            background: #d4edda;
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+        
+        .status-message.error {
+            background: #f8d7da;
+            color: var(--error);
+            border: 1px solid var(--error);
+        }
+        
+        .status-message.warning {
+            background: #fff3cd;
+            color: var(--warning);
+            border: 1px solid var(--warning);
+        }
+        
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 2rem;
+        }
+        
+        .loading.active {
+            display: block;
+        }
+        
+        .spinner {
+            border: 4px solid var(--border);
+            border-top: 4px solid var(--accent);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .chart-container {
+            position: relative;
+            width: 100%;
+            height: 400px;
+            margin-top: 2rem;
+        }
+        
+        .edit-hint {
+            background: #e8f5e9;
+            padding: 1rem;
+            border-radius: 6px;
+            margin-bottom: 1rem;
+            border-left: 4px solid var(--success);
+            font-size: 0.95rem;
+        }
+        
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2rem;
+            }
+            .card {
+                padding: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>⚙️ Classic AHP</h1>
+            <p>Manual Interactive Matrix Editing for Consistency Improvement</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <div class="card">
+            <h2>About Classic AHP</h2>
+            <div class="info-box">
+                <strong>📌 This method is for:</strong>
+                <ul>
+                    <li><strong>Manual control</strong> over all matrix adjustments</li>
+                    <li>Interactive editing with real-time CR updates</li>
+                    <li>Learning and understanding inconsistencies</li>
+                    <li>Single decision maker with full control</li>
+                    <li>Iterative refinement until CR < 0.1</li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>1. Upload Comparison Matrix</h2>
+            <div class="file-upload-area" id="dropZone">
+                <p style="font-size: 1.2rem; margin-bottom: 1rem;">📁 Drop ONE Excel file here</p>
+                <input type="file" id="fileInput" accept=".xlsx,.xls,.csv">
+                <button class="btn btn-primary" onclick="document.getElementById('fileInput').click()">
+                    Select File
+                </button>
+            </div>
+            <div id="fileDisplay"></div>
+        </div>
+
+        <div class="card hidden" id="criteriaNamingSection">
+            <h2>2. Name Your Criteria</h2>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;" id="criteriaMessage"></p>
+            <div id="criteriaInputs" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem;"></div>
+        </div>
+
+        <div class="card hidden" id="parametersSection">
+            <h2>3. Set Number of Criteria</h2>
+            <div class="form-group">
+                <label for="criteriaCount">Number of Criteria</label>
+                <select id="criteriaCount">
+                    <option value="3">3 Criteria</option>
+                    <option value="4">4 Criteria</option>
+                    <option value="5">5 Criteria</option>
+                    <option value="6">6 Criteria</option>
+                    <option value="7">7 Criteria</option>
+                    <option value="8">8 Criteria</option>
+                    <option value="9">9 Criteria</option>
+                    <option value="10">10 Criteria</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="card hidden" id="calculateSection">
+            <button class="btn btn-primary" id="calculateBtn" style="width: 100%; justify-content: center; font-size: 1.2rem; padding: 1.25rem;">
+                📊 Calculate Initial CR
+            </button>
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p style="margin-top: 1rem;">Calculating...</p>
+            </div>
+        </div>
+
+        <div class="card hidden" id="initialResultsSection">
+            <h2>Initial Analysis</h2>
+            
+            <div class="results-grid">
+                <div class="metric-card">
+                    <h3>Consistency Ratio (CR)</h3>
+                    <div class="value" id="initialCR">-</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Lambda Max (λmax)</h3>
+                    <div class="value" id="initialLambda">-</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Consistency Index (CI)</h3>
+                    <div class="value" id="initialCI">-</div>
+                </div>
+            </div>
+            
+            <div class="status-message" id="initialStatus"></div>
+        </div>
+
+        <div class="card hidden" id="editSection">
+            <h2>⚙️ Edit Matrix Manually</h2>
+            
+            <div class="edit-hint">
+                <strong>💡 How to edit:</strong>
+                <ul style="margin: 0.5rem 0 0 1.5rem;">
+                    <li><strong>White cells (upper triangle):</strong> You can edit these values</li>
+                    <li><strong>Yellow cells (lower triangle):</strong> Auto-calculated reciprocals (1/value)</li>
+                    <li><strong>Gray cells (diagonal):</strong> Always 1.0 (locked)</li>
+                    <li><strong>Valid range:</strong> 1/9 to 9 (Saaty scale)</li>
+                    <li><strong>Tip:</strong> Make small changes (±0.5 to ±2) for best results</li>
+                </ul>
+            </div>
+            
+            <h3 style="margin-bottom: 1rem;">Interactive Matrix</h3>
+            <div style="overflow-x: auto;">
+                <table id="editMatrix"></table>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 1.5rem;">
+                <button class="btn btn-primary" id="recalculateBtn" style="flex: 1;">
+                    🔄 Recalculate CR
+                </button>
+                <button class="btn btn-secondary" id="resetBtn">
+                    ↺ Reset to Original
+                </button>
+            </div>
+        </div>
+
+        <div class="card hidden" id="finalResultsSection">
+            <h2>Final Results</h2>
+            
+            <div class="results-grid">
+                <div class="metric-card">
+                    <h3>Final CR</h3>
+                    <div class="value" id="finalCR">-</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Lambda Max</h3>
+                    <div class="value" id="finalLambda">-</div>
+                </div>
+                <div class="metric-card">
+                    <h3>Manual Edits</h3>
+                    <div class="value" id="editCount">0</div>
+                </div>
+            </div>
+            
+            <div class="status-message" id="finalStatus"></div>
+            
+            <h3 style="margin-top: 2rem; margin-bottom: 1rem;">Final Matrix</h3>
+            <div style="overflow-x: auto;">
+                <table id="finalMatrix"></table>
+            </div>
+            
+            <h3 style="margin-top: 2rem; margin-bottom: 1rem;">Criteria Weights & Rankings</h3>
+            <div style="overflow-x: auto;">
+                <table id="weightsTable"></table>
+            </div>
+            
+            <div class="chart-container">
+                <canvas id="barChart"></canvas>
+            </div>
+            
+            <div style="margin-top: 2rem; display: flex; gap: 1rem;">
+                <button class="btn btn-secondary" id="exportBtn" title="Download results as Excel file">
+                    📥 Export Results (Excel)
+                </button>
+                <button class="btn btn-secondary" id="exportChartBtn" title="Download chart as PNG">
+                    📊 Export Chart
+                </button>
+                <button class="btn btn-primary" id="startOverBtn" title="Start new analysis">
+                    🔄 Start Over
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        let uploadedFile = null;
+        let fileData = null;
+        let criteriaNames = [];
+        let originalMatrix = null;
+        let currentMatrix = null;
+        let chartInstance = null;
+        let editCount = 0;
+        
+        const randomIndex = { 3: 0.58, 4: 0.90, 5: 1.12, 6: 1.24, 7: 1.32, 8: 1.41, 9: 1.45, 10: 1.49 };
+        
+        // File upload handling
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        
+        dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+        
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            if (e.dataTransfer.files.length > 0) handleFile(e.dataTransfer.files[0]);
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) handleFile(e.target.files[0]);
+        });
+        
+        function handleFile(file) {
+            uploadedFile = file;
+            document.getElementById('fileDisplay').innerHTML = `
+                <div class="file-item">
+                    <span>${file.name}</span>
+                    <span style="color: var(--error); cursor: pointer;" onclick="removeFile()">✕</span>
+                </div>
+            `;
+            readFile();
+        }
+        
+        function removeFile() {
+            uploadedFile = null;
+            fileData = null;
+            document.getElementById('fileDisplay').innerHTML = '';
+            document.getElementById('criteriaNamingSection').classList.add('hidden');
+            document.getElementById('parametersSection').classList.add('hidden');
+            document.getElementById('calculateSection').classList.add('hidden');
+        }
+        
+        function readFile() {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, {type: 'array'});
+                    const firstSheet = workbook.Sheets[workbook.SheetNames[0]];
+                    const jsonData = XLSX.utils.sheet_to_json(firstSheet, {header: 1, defval: ''});
+                    processData(jsonData);
+                } catch (error) {
+                    alert('Error reading file: ' + error.message);
+                }
+            };
+            reader.readAsArrayBuffer(uploadedFile);
+        }
+        
+        function processData(data) {
+            const hasHeaders = data[0] && data[0].some(cell => 
+                typeof cell === 'string' && cell.trim() !== '' && isNaN(cell)
+            );
+            
+            let extractedNames = [];
+            
+            if (hasHeaders) {
+                extractedNames = data[0].slice(1).filter(cell => cell !== undefined && cell !== '')
+                    .map(cell => String(cell).trim());
+                fileData = data.slice(1).map(row => 
+                    row.slice(1).filter(cell => cell !== undefined && cell !== '')
+                        .map(cell => {
+                            const num = Number(cell);
+                            return isNaN(num) ? 0 : num;
+                        })
+                );
+            } else {
+                fileData = data.filter(row => row.some(cell => cell !== undefined && cell !== ''))
+                    .map(row => row.filter(cell => cell !== undefined && cell !== '')
+                        .map(cell => {
+                            const num = Number(cell);
+                            return isNaN(num) ? 0 : num;
+                        })
+                    );
+            }
+            
+            showCriteriaNaming(extractedNames);
+            document.getElementById('parametersSection').classList.remove('hidden');
+            document.getElementById('calculateSection').classList.remove('hidden');
+        }
+        
+        function showCriteriaNaming(extractedNames = []) {
+            const n = parseInt(document.getElementById('criteriaCount').value);
+            const criteriaInputsDiv = document.getElementById('criteriaInputs');
+            criteriaInputsDiv.innerHTML = '';
+            
+            if (extractedNames.length >= n) {
+                criteriaNames = extractedNames.slice(0, n);
+                document.getElementById('criteriaMessage').innerHTML = 
+                    '✓ <strong style="color: var(--success);">Criterion names automatically extracted!</strong>';
+            } else {
+                criteriaNames = Array.from({length: n}, (_, i) => `Criterion ${i+1}`);
+                document.getElementById('criteriaMessage').textContent = 'Give meaningful names to your criteria';
+            }
+            
+            for (let i = 0; i < n; i++) {
+                const formGroup = document.createElement('div');
+                formGroup.className = 'form-group';
+                formGroup.innerHTML = `
+                    <label for="criteria${i}">Criterion ${i+1}</label>
+                    <input type="text" id="criteria${i}" class="criteria-input" 
+                           value="${criteriaNames[i]}" placeholder="Enter criterion name" data-index="${i}">
+                `;
+                criteriaInputsDiv.appendChild(formGroup);
+            }
+            
+            document.querySelectorAll('.criteria-input').forEach(input => {
+                input.addEventListener('input', (e) => {
+                    const index = parseInt(e.target.dataset.index);
+                    criteriaNames[index] = e.target.value || `Criterion ${index+1}`;
+                });
+            });
+            
+            document.getElementById('criteriaNamingSection').classList.remove('hidden');
+        }
+        
+        document.getElementById('criteriaCount').addEventListener('change', () => {
+            if (uploadedFile) showCriteriaNaming(criteriaNames.slice());
+        });
+        
+        // Calculate initial CR
+        document.getElementById('calculateBtn').addEventListener('click', () => {
+            if (!fileData) {
+                alert('Please upload a file first');
+                return;
+            }
+            
+            const n = parseInt(document.getElementById('criteriaCount').value);
+            
+            if (fileData.length < n || fileData[0].length < n) {
+                alert(`Matrix size mismatch. Expected ${n}x${n}, got ${fileData.length}x${fileData[0].length}`);
+                return;
+            }
+            
+            document.getElementById('loading').classList.add('active');
+            
+            setTimeout(() => {
+                try {
+                    const PCM = fileData.slice(0, n).map(row => row.slice(0, n));
+                    originalMatrix = JSON.parse(JSON.stringify(PCM));
+                    currentMatrix = JSON.parse(JSON.stringify(PCM));
+                    
+                    const result = calculateMetrics(currentMatrix, n);
+                    
+                    document.getElementById('initialCR').textContent = result.CR.toFixed(4);
+                    document.getElementById('initialLambda').textContent = result.lambdaMax.toFixed(4);
+                    document.getElementById('initialCI').textContent = result.CI.toFixed(4);
+                    
+                    const statusMsg = document.getElementById('initialStatus');
+                    if (result.CR < 0.1) {
+                        statusMsg.className = 'status-message success';
+                        statusMsg.textContent = `✓ Matrix is consistent! CR = ${result.CR.toFixed(4)} (< 0.1)`;
+                        showFinalResults(result, currentMatrix, n);
+                    } else {
+                        statusMsg.className = 'status-message warning';
+                        statusMsg.textContent = `⚠ CR = ${result.CR.toFixed(4)} (≥ 0.1) - Matrix needs improvement. Edit the matrix below to reduce CR.`;
+                        showEditInterface(n);
+                    }
+                    
+                    document.getElementById('initialResultsSection').classList.remove('hidden');
+                    document.getElementById('loading').classList.remove('active');
+                    document.getElementById('initialResultsSection').scrollIntoView({behavior: 'smooth'});
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Error during calculation: ' + error.message);
+                    document.getElementById('loading').classList.remove('active');
+                }
+            }, 300);
+        });
+        
+        function showEditInterface(n) {
+            const editMatrixTable = document.getElementById('editMatrix');
+            editMatrixTable.innerHTML = '';
+            
+            // Create header row
+            const headerRow = editMatrixTable.insertRow();
+            headerRow.insertCell().textContent = '';
+            for (let i = 0; i < n; i++) {
+                const th = headerRow.insertCell();
+                th.textContent = criteriaNames[i] || `C${i+1}`;
+                th.style.fontWeight = 'bold';
+            }
+            
+            // Create matrix rows
+            for (let i = 0; i < n; i++) {
+                const row = editMatrixTable.insertRow();
+                const labelCell = row.insertCell();
+                labelCell.innerHTML = `<strong>${criteriaNames[i] || `C${i+1}`}</strong>`;
+                
+                for (let j = 0; j < n; j++) {
+                    const cell = row.insertCell();
+                    
+                    if (i === j) {
+                        // Diagonal - locked at 1
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.value = '1.0000';
+                        input.className = 'matrix-input diagonal';
+                        input.disabled = true;
+                        cell.appendChild(input);
+                    } else if (i < j) {
+                        // Upper triangle - editable
+                        const input = document.createElement('input');
+                        input.type = 'number';
+                        input.value = currentMatrix[i][j].toFixed(4);
+                        input.className = 'matrix-input';
+                        input.step = '0.1';
+                        input.min = '0.111';
+                        input.max = '9';
+                        input.dataset.row = i;
+                        input.dataset.col = j;
+                        
+                        input.addEventListener('input', (e) => {
+                            updateMatrixValue(i, j, parseFloat(e.target.value));
+                        });
+                        
+                        cell.appendChild(input);
+                    } else {
+                        // Lower triangle - reciprocal (auto-calculated)
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.value = currentMatrix[i][j].toFixed(4);
+                        input.className = 'matrix-input reciprocal';
+                        input.disabled = true;
+                        input.id = `reciprocal_${i}_${j}`;
+                        input.title = 'Reciprocal (auto-calculated)';
+                        cell.appendChild(input);
+                    }
+                }
+            }
+            
+            document.getElementById('editSection').classList.remove('hidden');
+            document.getElementById('editSection').scrollIntoView({behavior: 'smooth'});
+        }
+        
+        function updateMatrixValue(i, j, value) {
+            if (isNaN(value) || value <= 0) return;
+            
+            currentMatrix[i][j] = value;
+            currentMatrix[j][i] = 1 / value;
+            
+            const reciprocalInput = document.getElementById(`reciprocal_${j}_${i}`);
+            if (reciprocalInput) {
+                reciprocalInput.value = (1 / value).toFixed(4);
+            }
+        }
+        
+        document.getElementById('recalculateBtn').addEventListener('click', () => {
+            const n = parseInt(document.getElementById('criteriaCount').value);
+            document.getElementById('loading').classList.add('active');
+            
+            setTimeout(() => {
+                const result = calculateMetrics(currentMatrix, n);
+                
+                document.getElementById('initialCR').textContent = result.CR.toFixed(4);
+                document.getElementById('initialLambda').textContent = result.lambdaMax.toFixed(4);
+                document.getElementById('initialCI').textContent = result.CI.toFixed(4);
+                
+                editCount++;
+                
+                const statusMsg = document.getElementById('initialStatus');
+                if (result.CR < 0.1) {
+                    statusMsg.className = 'status-message success';
+                    statusMsg.textContent = `✓ Success! CR improved to ${result.CR.toFixed(4)} (< 0.1) - View final results below`;
+                    document.getElementById('editSection').classList.add('hidden');
+                    showFinalResults(result, currentMatrix, n);
+                } else {
+                    statusMsg.className = 'status-message warning';
+                    statusMsg.textContent = `CR = ${result.CR.toFixed(4)} - Continue editing to improve consistency`;
+                }
+                
+                document.getElementById('loading').classList.remove('active');
+            }, 300);
+        });
+        
+        document.getElementById('resetBtn').addEventListener('click', () => {
+            currentMatrix = JSON.parse(JSON.stringify(originalMatrix));
+            const n = parseInt(document.getElementById('criteriaCount').value);
+            showEditInterface(n);
+            
+            const result = calculateMetrics(currentMatrix, n);
+            document.getElementById('initialCR').textContent = result.CR.toFixed(4);
+            document.getElementById('initialLambda').textContent = result.lambdaMax.toFixed(4);
+            document.getElementById('initialCI').textContent = result.CI.toFixed(4);
+        });
+        
+        function showFinalResults(result, matrix, n) {
+            document.getElementById('finalCR').textContent = result.CR.toFixed(4);
+            document.getElementById('finalLambda').textContent = result.lambdaMax.toFixed(4);
+            document.getElementById('editCount').textContent = editCount;
+            
+            const statusMsg = document.getElementById('finalStatus');
+            statusMsg.className = 'status-message success';
+            statusMsg.textContent = `✓ Analysis complete! Final CR = ${result.CR.toFixed(4)}`;
+            
+            // Show final matrix
+            const finalMatrixTable = document.getElementById('finalMatrix');
+            finalMatrixTable.innerHTML = '';
+            
+            const headerRow = finalMatrixTable.insertRow();
+            headerRow.insertCell().textContent = '';
+            for (let i = 0; i < n; i++) {
+                headerRow.insertCell().textContent = criteriaNames[i] || `C${i+1}`;
+            }
+            
+            for (let i = 0; i < n; i++) {
+                const row = finalMatrixTable.insertRow();
+                row.insertCell().innerHTML = `<strong>${criteriaNames[i] || `C${i+1}`}</strong>`;
+                for (let j = 0; j < n; j++) {
+                    row.insertCell().textContent = matrix[i][j].toFixed(4);
+                }
+            }
+            
+            // Show weights table
+            const weightsTable = document.getElementById('weightsTable');
+            weightsTable.innerHTML = `
+                <tr>
+                    <th>Criterion</th>
+                    <th>Weight</th>
+                    <th>Percentage</th>
+                    <th>Rank</th>
+                </tr>
+            `;
+            
+            const rankings = result.weights.map((w, i) => ({index: i, weight: w}))
+                .sort((a, b) => b.weight - a.weight)
+                .map((item, rank) => ({...item, rank: rank + 1}))
+                .sort((a, b) => a.index - b.index);
+            
+            for (let i = 0; i < n; i++) {
+                const row = weightsTable.insertRow();
+                row.insertCell().textContent = criteriaNames[i] || `Criterion ${i+1}`;
+                row.insertCell().textContent = result.weights[i].toFixed(6);
+                row.insertCell().textContent = (result.weights[i] * 100).toFixed(2) + '%';
+                row.insertCell().textContent = rankings[i].rank;
+            }
+            
+            // Create chart
+            createBarChart(result.weights, n);
+            
+            document.getElementById('finalResultsSection').classList.remove('hidden');
+            document.getElementById('finalResultsSection').scrollIntoView({behavior: 'smooth'});
+        }
+        
+        function createBarChart(weights, n) {
+            const ctx = document.getElementById('barChart').getContext('2d');
+            
+            if (chartInstance) {
+                chartInstance.destroy();
+            }
+            
+            const labels = criteriaNames.slice(0, n);
+            const percentages = weights.map(w => w * 100);
+            
+            chartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Weight (%)',
+                        data: percentages,
+                        backgroundColor: 'rgba(106, 76, 147, 0.8)',
+                        borderColor: 'rgba(106, 76, 147, 1)',
+                        borderWidth: 2
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            max: 100,
+                            ticks: {
+                                callback: function(value) {
+                                    return value + '%';
+                                }
+                            }
+                        },
+                        x: {
+                            ticks: {
+                                autoSkip: false,
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        }
+                    }
+                }
+            });
+        }
+        
+        function powerMethod(matrix, maxIterations = 100, tolerance = 1e-10) {
+            const n = matrix.length;
+            let v = new Array(n).fill(1);
+            let eigenvalue = 0;
+            
+            for (let iter = 0; iter < maxIterations; iter++) {
+                const newV = new Array(n).fill(0);
+                for (let i = 0; i < n; i++) {
+                    for (let j = 0; j < n; j++) {
+                        newV[i] += matrix[i][j] * v[j];
+                    }
+                }
+                
+                const newEigenvalue = newV.reduce((sum, val) => sum + val, 0) / v.reduce((sum, val) => sum + val, 0);
+                const norm = Math.sqrt(newV.reduce((sum, val) => sum + val * val, 0));
+                v = newV.map(val => val / norm);
+                
+                if (Math.abs(newEigenvalue - eigenvalue) < tolerance) {
+                    eigenvalue = newEigenvalue;
+                    break;
+                }
+                
+                eigenvalue = newEigenvalue;
+            }
+            
+            return { eigenvalue, eigenvector: v };
+        }
+        
+        function calculateMetrics(matrix, n) {
+            const eigenResult = powerMethod(matrix);
+            const lambdaMax = eigenResult.eigenvalue;
+            const eigenvector = eigenResult.eigenvector;
+            
+            const sum = eigenvector.reduce((a, b) => a + b, 0);
+            const weights = eigenvector.map(v => v / sum);
+            
+            const CI = (lambdaMax - n) / (n - 1);
+            const CR = CI / randomIndex[n];
+            
+            return { CR, lambdaMax, CI, weights };
+        }
+        
+        // Export functions
+        document.getElementById('exportBtn').addEventListener('click', () => {
+            const n = parseInt(document.getElementById('criteriaCount').value);
+            const result = calculateMetrics(currentMatrix, n);
+            
+            const wb = XLSX.utils.book_new();
+            
+            // Summary sheet
+            const summaryData = [
+                ['Classic AHP Results'],
+                [''],
+                ['Final Metrics'],
+                ['CR', result.CR.toFixed(4)],
+                ['Lambda Max', result.lambdaMax.toFixed(4)],
+                ['CI', result.CI.toFixed(4)],
+                ['Manual Edits', editCount],
+                ['Date', new Date().toLocaleString()]
+            ];
+            
+            const ws1 = XLSX.utils.aoa_to_sheet(summaryData);
+            XLSX.utils.book_append_sheet(wb, ws1, 'Summary');
+            
+            // Matrix sheet
+            const matrixData = [['Final Matrix'], ['']];
+            const headerRow = [''];
+            for (let i = 0; i < n; i++) {
+                headerRow.push(criteriaNames[i] || `C${i+1}`);
+            }
+            matrixData.push(headerRow);
+            
+            for (let i = 0; i < n; i++) {
+                const row = [criteriaNames[i] || `C${i+1}`];
+                for (let j = 0; j < n; j++) {
+                    row.push(currentMatrix[i][j]);
+                }
+                matrixData.push(row);
+            }
+            
+            const ws2 = XLSX.utils.aoa_to_sheet(matrixData);
+            XLSX.utils.book_append_sheet(wb, ws2, 'Matrix');
+            
+            // Weights sheet
+            const weightsData = [['Weights & Rankings'], ['']];
+            weightsData.push(['Criterion', 'Weight', 'Percentage', 'Rank']);
+            
+            const rankings = result.weights.map((w, i) => ({index: i, weight: w}))
+                .sort((a, b) => b.weight - a.weight)
+                .map((item, rank) => ({...item, rank: rank + 1}))
+                .sort((a, b) => a.index - b.index);
+            
+            for (let i = 0; i < n; i++) {
+                weightsData.push([
+                    criteriaNames[i] || `Criterion ${i+1}`,
+                    result.weights[i],
+                    (result.weights[i] * 100).toFixed(2) + '%',
+                    rankings[i].rank
+                ]);
+            }
+            
+            const ws3 = XLSX.utils.aoa_to_sheet(weightsData);
+            XLSX.utils.book_append_sheet(wb, ws3, 'Weights');
+            
+            XLSX.writeFile(wb, 'classic_ahp_results.xlsx');
+        });
+        
+        document.getElementById('exportChartBtn').addEventListener('click', () => {
+            const canvas = document.getElementById('barChart');
+            canvas.toBlob((blob) => {
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'classic_ahp_chart.png';
+                a.click();
+                setTimeout(() => URL.revokeObjectURL(url), 100);
+            }, 'image/png');
+        });
+        
+        document.getElementById('startOverBtn').addEventListener('click', () => {
+            location.reload();
+        });
+    </script>
+</body>
+</html>
